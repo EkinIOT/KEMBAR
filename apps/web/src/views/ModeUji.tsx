@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DISGUISES, generateTender, type AnalysisResult, type Disguise, type InputFile, type SynthTender } from '@kembar/engine/core';
 import type { QueueItem } from '../lib/pipeline';
 import { download, nameOf } from '../lib/report';
@@ -23,6 +23,30 @@ export function ModeUji() {
   const [reading, setReading] = useState<QueueItem[] | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [reveal, setReveal] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+
+  // Panah bawah muncul selama isi panel masih ada yang tersembunyi di bawah.
+  useEffect(() => {
+    const el = formRef.current;
+    if (!el) return;
+    const check = () => setMoreBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 8);
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener('scroll', check);
+      ro.disconnect();
+    };
+  }, []);
+
+  const scrollFormDown = () => {
+    const el = formRef.current;
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
+  };
 
   async function go() {
     setReveal(false);
@@ -46,6 +70,7 @@ export function ModeUji() {
 
   const form = (
     <form
+      ref={formRef}
       className="sheet lab-form"
       onSubmit={(e) => {
         e.preventDefault();
@@ -129,9 +154,18 @@ export function ModeUji() {
         </span>
       </div>
 
-      <button className="btn btn-primary" type="submit" disabled={reading !== null}>
-        {reading !== null ? 'Sedang memeriksa' : 'Buat paket dan periksa'}
-      </button>
+      <div className="lab-submit">
+        {moreBelow && (
+          <button type="button" className="scroll-more" onClick={scrollFormDown} aria-label="Gulir ke pengaturan berikutnya" title="Lihat pengaturan lainnya">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 8l5 5 5-5" />
+            </svg>
+          </button>
+        )}
+        <button className="btn btn-primary" type="submit" disabled={reading !== null}>
+          {reading !== null ? 'Sedang memeriksa' : 'Buat paket dan periksa'}
+        </button>
+      </div>
     </form>
   );
 
