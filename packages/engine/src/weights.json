@@ -1,0 +1,10 @@
+{
+  "intercept": -2.495,
+  "w": {
+    "text": 4.658,
+    "typo": 1.606,
+    "price": 3.197,
+    "meta": 5.54
+  },
+  "trainedOn": "5767 pasangan dari paket sintetis, seed latih 20261217"
+}

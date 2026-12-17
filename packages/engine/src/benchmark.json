@@ -1,0 +1,295 @@
+{
+  "generatedAt": "2026-12-17T11:52:55.891Z",
+  "threshold": 0.5,
+  "signals": [
+    "text",
+    "typo",
+    "price",
+    "meta"
+  ],
+  "weights": {
+    "intercept": -2.495,
+    "w": {
+      "text": 4.658,
+      "typo": 1.606,
+      "price": 3.197,
+      "meta": 5.54
+    },
+    "trainedOn": "5767 pasangan dari paket sintetis, seed latih 20261217"
+  },
+  "train": {
+    "pairs": 5767,
+    "collusionPairs": 530
+  },
+  "test": {
+    "pairs": 4316,
+    "collusionPairs": 398,
+    "recall": 0.8768844221105527,
+    "falsePositiveRate": 0.03624298111281266,
+    "recallHigh": 0.7462311557788944,
+    "falsePositiveRateHigh": 0.006380806533945891,
+    "independentPairs": 3918,
+    "auc": 0.9690777778632828
+  },
+  "testWithHps": {
+    "recall": 0.8743718592964824,
+    "falsePositiveRate": 0.002552322613578356,
+    "recallHigh": 0.7311557788944724,
+    "falsePositiveRateHigh": 0.00025523226135783564,
+    "auc": 0.9758920944692836
+  },
+  "perTechnique": [
+    {
+      "id": "none",
+      "label": "Tanpa penyamaran",
+      "collusionPairs": 46,
+      "independentPairs": 451,
+      "recall": 1,
+      "falsePositiveRate": 0.0598669623059867,
+      "recallHigh": 1,
+      "falsePositiveRateHigh": 0.0066518847006651885,
+      "withHps": {
+        "recall": 1,
+        "falsePositiveRate": 0.0022172949002217295,
+        "recallHigh": 1,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0.8502308995362785,
+        0.2959548460178612,
+        0.9792650523734217,
+        0.6072533695652175
+      ],
+      "meanFeaturesIndependent": [
+        0.07186043157518766,
+        0,
+        0.05804010204314518,
+        0.0036807095343680714
+      ]
+    },
+    {
+      "id": "meta",
+      "label": "Metadata diganti",
+      "collusionPairs": 52,
+      "independentPairs": 406,
+      "recall": 1,
+      "falsePositiveRate": 0.024630541871921183,
+      "recallHigh": 0.7307692307692307,
+      "falsePositiveRateHigh": 0,
+      "withHps": {
+        "recall": 1,
+        "falsePositiveRate": 0.0024630541871921183,
+        "recallHigh": 0.7307692307692307,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0.6560412724008328,
+        0.2407538274778663,
+        0.9814462145030958,
+        0.004230769230769231
+      ],
+      "meanFeaturesIndependent": [
+        0.07113018648240195,
+        0,
+        0.021739834472947132,
+        0.002807881773399015
+      ]
+    },
+    {
+      "id": "paraphrase",
+      "label": "Teks diparafrase",
+      "collusionPairs": 54,
+      "independentPairs": 403,
+      "recall": 1,
+      "falsePositiveRate": 0.062034739454094295,
+      "recallHigh": 1,
+      "falsePositiveRateHigh": 0.01488833746898263,
+      "withHps": {
+        "recall": 1,
+        "falsePositiveRate": 0,
+        "recallHigh": 0.9444444444444444,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0.2204902223665995,
+        0.24224935304470135,
+        0.9826540015569457,
+        0.5839179629629628
+      ],
+      "meanFeaturesIndependent": [
+        0.08818308814214265,
+        0,
+        0.06003339901933176,
+        0.0016873449131513645
+      ]
+    },
+    {
+      "id": "noise",
+      "label": "Harga diberi variasi",
+      "collusionPairs": 50,
+      "independentPairs": 489,
+      "recall": 1,
+      "falsePositiveRate": 0.018404907975460124,
+      "recallHigh": 1,
+      "falsePositiveRateHigh": 0.006134969325153374,
+      "withHps": {
+        "recall": 1,
+        "falsePositiveRate": 0.002044989775051125,
+        "recallHigh": 1,
+        "falsePositiveRateHigh": 0.002044989775051125
+      },
+      "meanFeaturesCollusion": [
+        0.763371874624277,
+        0.21836262900402773,
+        0.8092074298639795,
+        0.5636268999999998
+      ],
+      "meanFeaturesIndependent": [
+        0.08255550268248947,
+        0,
+        0.015906747067339272,
+        0.005910020449897752
+      ]
+    },
+    {
+      "id": "typofix",
+      "label": "Typo diperbaiki",
+      "collusionPairs": 52,
+      "independentPairs": 429,
+      "recall": 1,
+      "falsePositiveRate": 0.030303030303030304,
+      "recallHigh": 1,
+      "falsePositiveRateHigh": 0.002331002331002331,
+      "withHps": {
+        "recall": 1,
+        "falsePositiveRate": 0.004662004662004662,
+        "recallHigh": 0.9615384615384616,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0.6383423217159544,
+        0,
+        0.9820452612222729,
+        0.5653225
+      ],
+      "meanFeaturesIndependent": [
+        0.07245224138827995,
+        0.0011342258297608577,
+        0.024948590198821827,
+        0.005920745920745921
+      ]
+    },
+    {
+      "id": "reprice",
+      "label": "Harga disusun ulang",
+      "collusionPairs": 46,
+      "independentPairs": 451,
+      "recall": 1,
+      "falsePositiveRate": 0.013303769401330377,
+      "recallHigh": 0.6739130434782609,
+      "falsePositiveRateHigh": 0.0022172949002217295,
+      "withHps": {
+        "recall": 1,
+        "falsePositiveRate": 0,
+        "recallHigh": 0.6739130434782609,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0.6207911403934433,
+        0.30138571516822776,
+        0,
+        0.6233604347826089
+      ],
+      "meanFeaturesIndependent": [
+        0.07920124664191192,
+        0,
+        0.013472744432608312,
+        0.0021286031042128603
+      ]
+    },
+    {
+      "id": "combined",
+      "label": "Gabungan",
+      "collusionPairs": 50,
+      "independentPairs": 412,
+      "recall": 0.98,
+      "falsePositiveRate": 0.019417475728155338,
+      "recallHigh": 0.52,
+      "falsePositiveRateHigh": 0.0048543689320388345,
+      "withHps": {
+        "recall": 0.96,
+        "falsePositiveRate": 0.0024271844660194173,
+        "recallHigh": 0.5,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0.230667897462195,
+        0.2174451295752211,
+        0.8118208992859337,
+        0
+      ],
+      "meanFeaturesIndependent": [
+        0.08152483611605232,
+        0,
+        0.01849906044527864,
+        0.004951456310679613
+      ]
+    },
+    {
+      "id": "full",
+      "label": "Penyamaran menyeluruh",
+      "collusionPairs": 48,
+      "independentPairs": 375,
+      "recall": 0,
+      "falsePositiveRate": 0.07733333333333334,
+      "recallHigh": 0,
+      "falsePositiveRateHigh": 0.013333333333333334,
+      "withHps": {
+        "recall": 0,
+        "falsePositiveRate": 0.008,
+        "recallHigh": 0,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0.19770228031985174,
+        0,
+        0,
+        0.004166666666666666
+      ],
+      "meanFeaturesIndependent": [
+        0.08924191142467623,
+        0,
+        0.06751553857819506,
+        0.009280000000000004
+      ]
+    },
+    {
+      "id": "clean",
+      "label": "Paket tanpa persekongkolan",
+      "collusionPairs": 0,
+      "independentPairs": 502,
+      "recall": null,
+      "falsePositiveRate": 0.029880478087649404,
+      "recallHigh": null,
+      "falsePositiveRateHigh": 0.00796812749003984,
+      "withHps": {
+        "recall": null,
+        "falsePositiveRate": 0.00199203187250996,
+        "recallHigh": null,
+        "falsePositiveRateHigh": 0
+      },
+      "meanFeaturesCollusion": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "meanFeaturesIndependent": [
+        0.10091574648033219,
+        0.0009692886075047968,
+        0.027617482390104645,
+        0.0043625498007968146
+      ]
+    }
+  ]
+}
