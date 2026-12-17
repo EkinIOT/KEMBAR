@@ -1846,6 +1846,7 @@ main { padding: 56px 32px 112px; }
 /* ---------- Panel Mode uji tetap terlihat ----------
    Panel menempel di bawah header saat halaman digulir. Kalau lebih tinggi dari layar,
    panel digulir sendiri dan tombol kirim tetap terlihat di bawahnya. */
+.lab-submit { position: relative; display: grid; background: var(--sheet); }
 @media (min-width: 1041px) {
   .lab-form {
     top: 84px;
@@ -1856,12 +1857,37 @@ main { padding: 56px 32px 112px; }
     scrollbar-width: thin;
     scrollbar-color: var(--rule) transparent;
   }
-  .lab-form > button[type='submit'] {
+  .lab-submit {
     position: sticky;
     bottom: 0;
     z-index: 1;
     box-shadow: 0 0 0 32px var(--sheet);
   }
+}
+
+.scroll-more {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 3px);
+  translate: -50% 0;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--sheet);
+  color: var(--carbon);
+  box-shadow: 0 2px 8px -2px rgba(15, 19, 24, 0.25);
+  cursor: pointer;
+  animation: nudge 1.6s ease-in-out 2;
+}
+.scroll-more:hover { background: var(--carbon-wash); }
+.scroll-more svg { width: 16px; height: 16px; }
+@keyframes nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }
 
 /* ---------- Tema gelap ----------
