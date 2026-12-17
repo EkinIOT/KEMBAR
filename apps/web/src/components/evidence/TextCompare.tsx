@@ -72,10 +72,10 @@ export function TextCompare({ pair, nameA, nameB, textA, textB }: { pair: PairRe
 
   return (
     <>
-      <p className="explain">
+      <details className="more"><summary>Cara membaca perbandingan ini</summary><p className="explain">
         Bagian yang distabilo muncul kata per kata di kedua dokumen. Kalimat yang juga dipakai sebagian besar penawar lain atau ada di
         dokumen pemilihan dianggap template dan tidak distabilo ({num(pair.text.templateShingles)} potongan diabaikan).
-      </p>
+      </p></details>
       <div className="passage-nav">
         <button className="btn btn-sm" type="button" onClick={() => setCur((c) => (c - 1 + passages.length) % passages.length)} aria-label="Bagian sama sebelumnya">
           Sebelumnya

@@ -56,8 +56,7 @@ export function ModeUji() {
       <div>
         <h1>Mode uji</h1>
         <p className="hint" style={{ marginTop: 6 }}>
-          Buat paket tender fiktif dengan persekongkolan yang Anda atur sendiri, lalu lihat apakah KEMBAR bisa menemukannya. Kunci jawaban
-          disembunyikan sampai Anda membukanya.
+          Buat tender fiktif, lalu lihat apakah KEMBAR bisa menemukan yang bersekongkol.
         </p>
       </div>
 
@@ -89,24 +88,31 @@ export function ModeUji() {
         </div>
       </fieldset>
 
-      <fieldset className="field" disabled={colluders === 0}>
-        <legend>Cara menyamarkan</legend>
-        <div className="radio-list">
+      <div className="field">
+        <label htmlFor="disguise">Cara menyamarkan</label>
+        <select
+          id="disguise"
+          value={disguise}
+          disabled={colluders === 0}
+          onChange={(e) => setDisguise(e.target.value as Disguise)}
+          aria-describedby="disguise-hint"
+        >
           {DISGUISES.map((d) => (
-            <label key={d.id}>
-              <input type="radio" name="disguise" checked={disguise === d.id} onChange={() => setDisguise(d.id)} />
-              <strong>{d.label}</strong>
-              <small>{d.detail}</small>
-            </label>
+            <option key={d.id} value={d.id}>
+              {d.label}
+            </option>
           ))}
-        </div>
-      </fieldset>
+        </select>
+        <span id="disguise-hint" className="hint">
+          {DISGUISES.find((d) => d.id === disguise)?.detail}
+        </span>
+      </div>
 
       <label className="check">
         <input type="checkbox" checked={useHps} onChange={(e) => setUseHps(e.target.checked)} />
         <span>
           <strong>Sertakan daftar HPS</strong>
-          <small>Pokja punya data ini. Tanpa HPS, penawar jujur yang memberi diskon rata bisa memicu alarm palsu.</small>
+          <small>Mengurangi alarm palsu.</small>
         </span>
       </label>
 
@@ -119,7 +125,7 @@ export function ModeUji() {
           </button>
         </div>
         <span id="seed-hint" className="hint">
-          Nomor yang sama selalu menghasilkan paket yang sama, jadi hasilnya bisa diulang.
+          Nomor sama, paket sama.
         </span>
       </div>
 
@@ -202,6 +208,7 @@ export function ModeUji() {
     right = (
       <div className="sheet lab-empty">
         <h2>Uji KEMBAR dengan kasus yang Anda tentukan</h2>
+        <details className="more"><summary>Apa isi paket ujinya?</summary>
         <p>
           Paket berisi surat penawaran, metode pelaksanaan, dan tabel harga untuk tiap penawar, lengkap dengan metadata PDF. Penawar yang
           bersekongkol menyalin dari satu dokumen sumber, lalu menyamarkannya sesuai pilihan Anda.
@@ -210,6 +217,7 @@ export function ModeUji() {
           PDF benar-benar dibuat di peramban, lalu dibaca ulang dengan cara yang sama seperti berkas unggahan. Tidak ada jalan pintas.
         </p>
         <p>Semua nama perusahaan, orang, dan desa dirangkai acak dan fiktif.</p>
+        </details>
       </div>
     );
 

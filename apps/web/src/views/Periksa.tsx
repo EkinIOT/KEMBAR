@@ -96,30 +96,29 @@ export function Periksa() {
   return (
     <div className="intake">
       <section aria-labelledby="judul">
-        <h1 id="judul">Periksa apakah dokumen penawaran dibuat dari berkas yang sama.</h1>
+        <h1 id="judul">Cek apakah penawaran dibuat dari berkas yang sama</h1>
         <p className="lead">
-          KEMBAR membandingkan setiap pasangan penawar dalam satu paket tender dan menunjukkan jejak yang sama: kalimat, salah
-          ketik, pola harga, dan metadata berkas. Pokja dan auditor tinggal memeriksa buktinya.
+          Unggah dokumen penawaran, KEMBAR menandai pasangan yang mencurigakan beserta buktinya.
         </p>
         <Specimen />
-        <dl className="signals">
-          <div>
-            <dt>Kalimat sama</dt>
-            <dd>Paragraf identik di luar teks template pokja, ditandai berdampingan.</dd>
-          </div>
-          <div>
-            <dt>Salah ketik sama</dt>
-            <dd>Typo yang sama persis di dua dokumen dan tidak ada di dokumen penawar lain.</dd>
-          </div>
-          <div>
-            <dt>Pola harga</dt>
-            <dd>Harga satu penawar selalu sekian kali harga penawar lain di hampir semua item.</dd>
-          </div>
-          <div>
-            <dt>Metadata</dt>
-            <dd>Nama pembuat, aplikasi, waktu dibuat, dan riwayat penyimpanan Word yang sama.</dd>
-          </div>
-        </dl>
+        <div className="signals">
+          <details>
+            <summary>Kalimat sama</summary>
+            <p>Paragraf identik di luar teks template pokja, ditandai berdampingan.</p>
+          </details>
+          <details>
+            <summary>Salah ketik sama</summary>
+            <p>Typo yang sama persis di dua dokumen dan tidak ada di dokumen penawar lain.</p>
+          </details>
+          <details>
+            <summary>Pola harga</summary>
+            <p>Harga satu penawar selalu sekian kali harga penawar lain di hampir semua item.</p>
+          </details>
+          <details>
+            <summary>Metadata</summary>
+            <p>Nama pembuat, aplikasi, waktu dibuat, dan riwayat penyimpanan Word yang sama.</p>
+          </details>
+        </div>
       </section>
 
       <section className="sheet drop" aria-labelledby="unggah">
@@ -188,14 +187,14 @@ export function Periksa() {
           </div>
         )}
 
-        <ul className="drop-rules">
+        <details className="more"><summary>Aturan berkas</summary><ul className="drop-rules">
           <li>Berkas dalam satu folder dihitung sebagai satu penawar. Berkas lepas dihitung satu penawar per berkas.</li>
           <li>Berkas tidak dikirim ke server mana pun. Menutup tab akan menghapus semuanya.</li>
           <li>PDF hasil pindai tanpa teks hanya bisa diperiksa metadatanya.</li>
-        </ul>
+        </ul></details>
 
-        <div className="template-row">
-          <span style={{ fontWeight: 700 }}>Data pembanding dari pokja (opsional)</span>
+        <details className="template-row">
+          <summary>Data pembanding dari pokja (opsional)</summary>
           <span className="hint">
             Dokumen pemilihan: kalimatnya tidak dihitung sebagai kemiripan. Daftar HPS per item: penawar yang hanya memberi diskon rata
             dari HPS tidak dianggap berbagi pola harga, sehingga alarm palsu berkurang.
@@ -222,10 +221,10 @@ export function Periksa() {
           ))}
           <input ref={templateInput} type="file" accept=".pdf,.docx" hidden onChange={(e) => readInto(e.target.files?.[0], setTemplate, 'Dokumen pemilihan')} />
           <input ref={hpsInput} type="file" accept=".pdf,.docx" hidden onChange={(e) => readInto(e.target.files?.[0], setHps, 'Daftar HPS')} />
-        </div>
+        </details>
 
         <div className="or-sample">
-          <span>Belum punya berkas? Coba dengan enam penawaran fiktif beserta HPS-nya.</span>
+          <span>Belum punya berkas?</span>
           <button className="btn" type="button" onClick={onSample}>
             Periksa paket contoh
           </button>

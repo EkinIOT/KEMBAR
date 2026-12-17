@@ -24,10 +24,10 @@ export function TypoEvidenceView({ pair, nameA, nameB, textA, textB }: { pair: P
   const typos = pair.typo.typos;
   return (
     <>
-      <p className="explain">
+      <details className="more"><summary>Kenapa ini dihitung?</summary><p className="explain">
         Salah ketik yang sama persis jarang terjadi kebetulan. Yang dihitung hanya kata yang berjarak satu huruf dari kata yang umum,
         muncul di kedua dokumen ini, dan tidak muncul di dokumen penawar lain mana pun.
-      </p>
+      </p></details>
       {typos.length === 0 ? (
         <p className="empty-evidence">Tidak ada salah ketik yang sama di kedua dokumen.</p>
       ) : (

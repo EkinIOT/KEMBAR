@@ -15,8 +15,7 @@ export function Specimen() {
         </div>
       </div>
       <figcaption className="specimen-caption">
-        Contoh: kata “pelaksanaan” salah ketik dengan cara yang sama di dua penawaran dari perusahaan berbeda. Penawar lain
-        menulisnya dengan benar.
+        Contoh bukti: salah ketik yang sama di dua perusahaan berbeda.
       </figcaption>
     </figure>
   );
