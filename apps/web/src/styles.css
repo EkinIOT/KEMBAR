@@ -1863,12 +1863,33 @@ main { padding: 56px 32px 112px; }
     z-index: 1;
     box-shadow: 0 0 0 32px var(--sheet);
   }
+  /* Garis batas: menandai ada isi lain di balik area tombol. */
+  .lab-submit[data-more='true']::before {
+    content: '';
+    position: absolute;
+    left: -32px;
+    right: -32px;
+    bottom: calc(100% + 32px);
+    border-top: 1px solid var(--rule);
+  }
+  /* Isi yang tergulung di belakang panah memudar, jadi panah tidak bertabrakan dengan teks. */
+  .lab-submit[data-more='true']::after {
+    content: '';
+    position: absolute;
+    left: -32px;
+    right: -32px;
+    bottom: calc(100% + 33px);
+    height: 48px;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--sheet) 0%, transparent), var(--sheet) 85%);
+    pointer-events: none;
+  }
 }
 
 .scroll-more {
   position: absolute;
+  z-index: 1;
   left: 50%;
-  bottom: calc(100% + 3px);
+  bottom: calc(100% + 32px + 8px);
   translate: -50% 0;
   display: grid;
   place-items: center;
