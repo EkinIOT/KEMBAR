@@ -1863,12 +1863,21 @@ main { padding: 56px 32px 112px; }
     z-index: 1;
     box-shadow: 0 0 0 32px var(--sheet);
   }
+  /* Garis batas: menandai ada isi lain di balik area tombol. */
+  .lab-submit[data-more='true']::before {
+    content: '';
+    position: absolute;
+    left: -32px;
+    right: -32px;
+    bottom: calc(100% + 32px);
+    border-top: 1px solid var(--rule);
+  }
 }
 
 .scroll-more {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 3px);
+  bottom: calc(100% + 32px - 14px);
   translate: -50% 0;
   display: grid;
   place-items: center;
