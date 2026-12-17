@@ -1843,6 +1843,27 @@ main { padding: 56px 32px 112px; }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6 5.4-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
 }
 
+/* ---------- Panel Mode uji tetap terlihat ----------
+   Panel menempel di bawah header saat halaman digulir. Kalau lebih tinggi dari layar,
+   panel digulir sendiri dan tombol kirim tetap terlihat di bawahnya. */
+@media (min-width: 1041px) {
+  .lab-form {
+    top: 84px;
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+  .lab-form > button[type='submit'] {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    box-shadow: 0 0 0 32px var(--sheet);
+  }
+}
+
 /* ---------- Tema gelap ----------
    Meja jadi gelap, lembar jadi abu arang. Stabilo tetap kuning dengan teks gelap
    di atasnya supaya bukti yang sama tetap paling menonjol. */
