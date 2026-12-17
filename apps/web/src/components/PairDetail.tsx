@@ -16,35 +16,33 @@ function strength(f: number) {
   return 'Tidak ada';
 }
 
-/** Kalimat ringkasan yang ditulis dari bukti, agar pemeriksa tahu apa yang ditemukan sebelum membuka tab. */
-function verdict(p: PairResult, A: string, B: string): string {
-  const parts: string[] = [];
+/** Ringkasan pendek dari bukti: satu poin per jejak, supaya bisa dipindai sekilas. */
+function verdict(p: PairResult): { items: string[]; note: string } {
+  const items: string[] = [];
   const words = p.text.passages.reduce((s, x) => s + x.words, 0);
-  if (p.features.text >= 0.15 && p.text.passages.length)
-    parts.push(`${p.text.passages.length} bagian kalimat identik di luar template (${num(words)} kata)`);
-  if (p.typo.typos.length) parts.push(`${p.typo.typos.length} salah ketik yang sama`);
-  if (p.features.price >= 0.3 && Number.isFinite(p.price.medianRatio)) {
-    parts.push(
+  if (p.features.text >= 0.15 && p.text.passages.length) items.push(`${p.text.passages.length} bagian kalimat sama (${num(words)} kata)`);
+  if (p.typo.typos.length) items.push(`${p.typo.typos.length} salah ketik sama`);
+  if (p.features.price >= 0.3 && Number.isFinite(p.price.medianRatio))
+    items.push(
       p.price.identical >= p.price.matched * 0.8
-        ? `harga identik di ${p.price.identical} item`
-        : `harga ${A} hampir selalu ${num(p.price.medianRatio, 3)} kali harga ${B} di ${p.price.matched} item`,
+        ? `Harga identik di ${p.price.identical} item`
+        : `Harga selalu ${num(p.price.medianRatio, 3)}× di ${p.price.matched} item`,
     );
-  }
-  if (p.meta.matches.some((m) => m.weight >= 0.3)) parts.push(`metadata yang sama (${p.meta.matches.filter((m) => m.weight >= 0.3).map((m) => m.field.toLowerCase()).join(', ')})`);
-
-  if (parts.length === 0) return 'Tidak ada jejak bersama yang berarti. Kemiripan yang terlihat setara dengan dua penawar yang menyusun dokumen sendiri-sendiri.';
-  const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(', ')}, dan ${parts[parts.length - 1]}`;
-  const head = parts.length === 1 ? 'Satu jenis jejak ditemukan: ' : `${['', '', 'Dua', 'Tiga', 'Empat'][parts.length]} jenis jejak ditemukan: `;
-  const tail =
-    p.level === 'tinggi'
-      ? ' Beberapa bukti saling menguatkan. Layak diklarifikasi kepada kedua penawar.'
-      : p.level === 'sedang'
-        ? ' Satu bukti saja bisa punya penjelasan wajar, misalnya sama-sama memakai diskon rata dari HPS. Periksa buktinya sebelum menyimpulkan.'
-        : '';
-  return head + list + '.' + tail;
+  const meta = p.meta.matches.filter((m) => m.weight >= 0.3).map((m) => m.field.toLowerCase());
+  if (meta.length) items.push(`Metadata sama: ${meta.join(', ')}`);
+  const note =
+    items.length === 0
+      ? 'Tidak ada jejak bersama yang berarti.'
+      : p.level === 'tinggi'
+        ? 'Beberapa bukti saling menguatkan. Layak diklarifikasi.'
+        : p.level === 'sedang'
+          ? 'Bisa jadi wajar, cek buktinya dulu.'
+          : 'Jejaknya lemah.';
+  return { items, note };
 }
 
 export function PairDetail({ result, pair }: { result: AnalysisResult; pair: PairResult }) {
+  const v = verdict(pair);
   const A = nameOf(result, pair.a);
   const B = nameOf(result, pair.b);
   const strongest = [...ORDER].sort((x, y) => WEIGHTS.w[y] * pair.features[y] - WEIGHTS.w[x] * pair.features[x])[0];
@@ -62,9 +60,9 @@ export function PairDetail({ result, pair }: { result: AnalysisResult; pair: Pai
   };
 
   const why: Record<SignalId, string> = {
-    text: `${pct(pair.features.text)} shingle lima kata sama`,
-    typo: `${pair.typo.typos.length} typo kembar`,
-    price: Number.isFinite(pair.price.spread) ? `simpangan rasio ${pct(pair.price.spread, 1)}` : 'tabel harga tidak cocok',
+    text: `${pct(pair.features.text)} kalimat mirip`,
+    typo: `${pair.typo.typos.length} salah ketik sama`,
+    price: !Number.isFinite(pair.price.spread) ? 'tabel tidak cocok' : pair.features.price >= 0.3 ? 'polanya rata' : 'polanya menyebar',
     meta: `${pair.meta.matches.length} kolom sama`,
   };
 
@@ -75,7 +73,14 @@ export function PairDetail({ result, pair }: { result: AnalysisResult; pair: Pai
           <h2 id="detail-judul">
             {A} <span style={{ fontWeight: 400 }}>dan</span> {B}
           </h2>
-          <p className="verdict">{verdict(pair, A, B)}</p>
+          <p className="verdict">{v.note}</p>
+          {v.items.length > 0 && (
+            <ul className="traces">
+              {v.items.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          )}
         </div>
         <div className="score-box">
           <span className="big">{prob(pair.probability)}</span>
@@ -96,10 +101,10 @@ export function PairDetail({ result, pair }: { result: AnalysisResult; pair: Pai
           </div>
         ))}
       </dl>
-      <p className="hint">
+      <details className="more"><summary>Cara peluang dihitung</summary><p className="hint">
         Peluang dihitung dengan regresi logistik dari empat skor ini. Bobotnya dikalibrasi pada paket uji yang kunci jawabannya
         diketahui. Lihat halaman Cara kerja.
-      </p>
+      </p></details>
 
       <div className="tabs" role="tablist" aria-label="Jenis bukti">
         {ORDER.map((s) => (

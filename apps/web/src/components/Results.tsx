@@ -128,19 +128,19 @@ export function Results({
           <div className="legend" aria-hidden="true">
             <span>
               <svg width="28" height="10">
-                <line x1="2" y1="5" x2="26" y2="5" stroke="#B42318" strokeWidth="5" strokeLinecap="round" />
+                <line x1="2" y1="5" x2="26" y2="5" stroke="#C2414A" strokeWidth="4" strokeLinecap="round" />
               </svg>
               Indikasi tinggi
             </span>
             <span>
               <svg width="28" height="10">
-                <line x1="2" y1="5" x2="26" y2="5" stroke="#9A5B00" strokeWidth="3" strokeLinecap="round" />
+                <line x1="2" y1="5" x2="26" y2="5" stroke="#9A5B00" strokeWidth="2" strokeLinecap="round" />
               </svg>
               Indikasi sedang
             </span>
             <span>
               <svg width="28" height="10">
-                <line x1="2" y1="5" x2="26" y2="5" stroke="#8b939c" strokeWidth="1.5" strokeDasharray="3 4" strokeLinecap="round" />
+                <line x1="2" y1="5" x2="26" y2="5" stroke="#8b939c" strokeWidth="1" strokeDasharray="3 4" strokeLinecap="round" />
               </svg>
               Indikasi rendah
             </span>
@@ -192,6 +192,7 @@ export function Results({
                       {(Object.keys(SIGNAL_LABEL) as (keyof typeof SIGNAL_LABEL)[]).map((s) => (
                         <span key={s} className="chip" data-on={p.features[s] >= 0.3}>
                           {SIGNAL_LABEL[s]}
+                          <span className="sr-only">{p.features[s] >= 0.3 ? ': ditemukan' : ': tidak ditemukan'}</span>
                         </span>
                       ))}
                     </span>

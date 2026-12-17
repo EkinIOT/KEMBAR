@@ -10,7 +10,11 @@ const SECTIONS = [
   ['privasi', 'Privasi'],
 ] as const;
 
-const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+const go = (id: string) => {
+  const el = document.getElementById(id);
+  if (el instanceof HTMLDetailsElement) el.open = true;
+  el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 export function CaraKerja() {
   const b = BENCHMARK;
@@ -40,7 +44,7 @@ export function CaraKerja() {
           dilihat sendiri. KEMBAR tidak memutuskan ada atau tidaknya persekongkolan.
         </p>
 
-        <h2 id="masalah">Masalahnya</h2>
+        <details className="sec" id="masalah"><summary><h2>Masalahnya</h2></summary>
         <p>
           Nilai Rencana Umum Pengadaan pemerintah tahun 2024 mencapai Rp1.259,2 triliun menurut LKPP. KPPU mencatat 273 dari 382 perkara
           yang ditanganinya sejak 2000 (71%) adalah perkara tender. Pada 2024, pengadaan barang dan jasa menjadi jenis perkara terbanyak
@@ -52,7 +56,8 @@ export function CaraKerja() {
           penawar ada 28 pasangan yang harus dibandingkan, dan setiap dokumen bisa puluhan halaman.
         </p>
 
-        <h2 id="jejak">Empat jejak yang dicari</h2>
+        </details>
+        <details className="sec" id="jejak"><summary><h2>Empat jejak yang dicari</h2></summary>
         <h3>Kalimat sama</h3>
         <p>
           Teks dipecah menjadi potongan lima kata berurutan. Potongan yang dipakai sebagian besar penawar (minimal 60%) atau ada di dokumen
@@ -77,7 +82,8 @@ export function CaraKerja() {
           seperti “User” dan aplikasi yang dipakai banyak penawar diberi bobot kecil, karena kesamaannya tidak berarti apa-apa.
         </p>
 
-        <h2 id="hitung">Cara menghitung</h2>
+        </details>
+        <details className="sec" id="hitung"><summary><h2>Cara menghitung</h2></summary>
         <ol className="steps">
           <li>
             <span>
@@ -108,7 +114,9 @@ export function CaraKerja() {
           sana. Bukti salah ketik tetap ditampilkan karena paling mudah dijelaskan kepada penawar saat klarifikasi.
         </p>
 
+        </details>
         <h2 id="akurasi">Seberapa akurat</h2>
+        <details className="more"><summary>Cara pengujiannya</summary>
         <p>
           Bobot dilatih dengan {num(b.train.pairs)} pasangan dari paket sintetis, lalu diuji dengan {num(b.test.pairs)} pasangan dari paket
           baru yang tidak pernah dilihat saat pelatihan. Di dalamnya ada {num(b.test.collusionPairs)} pasangan bersekongkol dan{' '}
@@ -116,6 +124,7 @@ export function CaraKerja() {
           kejadian nyata yang bisa menimbulkan alarm palsu. Pengujian dijalankan dua kali: tanpa HPS, dan dengan daftar HPS per item yang
           dimiliki pokja.
         </p>
+        </details>
         <div className="figure-row">
           <div>
             <strong>{pct(b.test.recall)}</strong>
@@ -130,6 +139,7 @@ export function CaraKerja() {
             <span>alarm palsu kalau pokja menyertakan daftar HPS</span>
           </div>
         </div>
+        <details className="more"><summary>Lihat hasil uji lengkap</summary>
         <p>
           AUC tanpa HPS {num(b.test.auc, 3)} dan dengan HPS {num(b.testWithHps.auc, 3)}. Di tingkat tinggi saja, {pct(b.test.recallHigh, 0)} pasangan
           bersekongkol tertangkap dengan alarm palsu {pct(b.test.falsePositiveRateHigh, 2)}, atau {pct(b.testWithHps.falsePositiveRateHigh ?? 0, 2)} dengan HPS.
@@ -177,8 +187,9 @@ export function CaraKerja() {
           Itu wajar: dokumen seperti itu memang sudah tidak berbagi jejak. Angka ini ditampilkan supaya batasnya jelas. Semua angka di sini
           bisa dihitung ulang dengan perintah <span className="mono">npm run calibrate</span>.
         </p>
+        </details>
 
-        <h2 id="batasan">Batasan</h2>
+        <details className="sec" id="batasan"><summary><h2>Batasan</h2></summary>
         <ul>
           <li>Data uji bersifat sintetis. Dokumen penawaran sungguhan lebih beragam, jadi angka di atas adalah perkiraan awal, bukan jaminan.</li>
           <li>Dua penawar jujur yang sama-sama memberi diskon rata dari HPS terlihat punya pola harga yang sama. Tanpa daftar HPS, KEMBAR biasanya menandainya sedang. Dengan daftar HPS, pola itu dikenali dan tidak dihitung.</li>
@@ -187,14 +198,16 @@ export function CaraKerja() {
           <li>Pengecekan salah ketik memakai 14.554 kata dasar bahasa Indonesia ditambah kosakata konstruksi. Istilah teknis yang belum ada di daftar bisa terbaca sebagai typo kalau kebetulan berjarak satu huruf dari kata umum.</li>
         </ul>
 
-        <h2 id="privasi">Privasi</h2>
+        </details>
+        <details className="sec" id="privasi"><summary><h2>Privasi</h2></summary>
         <p>
           Semua pembacaan dan perhitungan berjalan di peramban. Tidak ada berkas, teks, atau hasil yang dikirim ke server. Angka “unggahan” di
           bagian atas halaman dibaca dari Resource Timing API milik peramban dan menghitung setiap permintaan fetch, XHR, atau beacon sejak
           halaman dibuka. Anda bisa memeriksanya sendiri di tab Network pada alat pengembang peramban.
         </p>
         <p>Laporan yang diunduh berisi sidik SHA-256 setiap berkas, sehingga pemeriksa lain bisa memastikan laporan itu dibuat dari berkas yang sama.</p>
-      </article>
+</details>
+              </article>
     </div>
   );
 }

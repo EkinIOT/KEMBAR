@@ -24,10 +24,10 @@ export function MetaEvidenceView({ pair, a, b }: { pair: PairResult; a: Bidder; 
   const fb = b.files[0];
   return (
     <>
-      <p className="explain">
+      <details className="more"><summary>Kenapa ini dihitung?</summary><p className="explain">
         Metadata ditulis otomatis oleh aplikasi saat berkas dibuat. Bobotnya disesuaikan: nama bawaan seperti “User” atau aplikasi yang
         dipakai banyak penawar hanya dihitung kecil.
-      </p>
+      </p></details>
       {pair.meta.matches.length === 0 ? (
         <p className="empty-evidence">Tidak ada metadata yang sama.</p>
       ) : (

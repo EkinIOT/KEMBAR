@@ -1,5 +1,5 @@
 import type { PairResult } from '@kembar/engine/core';
-import { num, pct, rupiah } from '../../lib/format';
+import { num, rupiah } from '../../lib/format';
 
 const W = 1000;
 const H = 230;
@@ -25,11 +25,11 @@ export function PriceEvidenceView({ pair, nameA, nameB }: { pair: PairResult; na
 
   return (
     <>
-      <p className="explain">
+      <details className="more"><summary>Cara membaca grafik ini</summary><p className="explain">
         Setiap titik adalah satu item pekerjaan yang ada di kedua penawaran. Tingginya menunjukkan seberapa jauh rasio harga item itu dari
         rasio tengah. Penawar yang menghitung sendiri menghasilkan titik yang menyebar. Titik yang berbaris rata menandakan satu daftar harga
         dikalikan satu angka.
-      </p>
+      </p></details>
       {e.bothFlatToHps && (
         <p className="notice" style={{ marginBottom: 14 }}>
           Kedua penawar sama-sama memberi diskon rata dari HPS. Pola harga yang rata di bawah ini wajar dan tidak dihitung sebagai bukti.
@@ -42,9 +42,8 @@ export function PriceEvidenceView({ pair, nameA, nameB }: { pair: PairResult; na
           </>
         ) : (
           <>
-            Harga {nameA} rata-rata <strong>{num(med, 4)} kali</strong> harga {nameB}. {within} dari {e.matched} item berada dalam selisih 1% dari
-            rasio itu, dengan simpangan {pct(e.spread, 2)}.{' '}
-            {flat ? 'Polanya rata, seperti dikalikan satu angka.' : e.bothFlatToHps ? '' : 'Polanya menyebar, wajar untuk dua penawar yang menghitung sendiri.'}
+            Harga {nameA} = <strong>{num(med, 3)}×</strong> harga {nameB}, konsisten di {within} dari {e.matched} item.{' '}
+            {flat ? 'Seperti dikalikan satu angka.' : e.bothFlatToHps ? '' : 'Polanya menyebar, wajar.'}
           </>
         )}
       </p>
