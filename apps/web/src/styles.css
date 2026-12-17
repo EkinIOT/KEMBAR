@@ -107,7 +107,7 @@ a {
   left: 16px;
   top: -60px;
   background: var(--ink);
-  color: #fff;
+  color: var(--sheet);
   padding: 10px 14px;
   border-radius: var(--r-ctrl);
   z-index: 10;
@@ -251,7 +251,7 @@ main {
 
 .btn-primary {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn-primary:hover {
@@ -352,7 +352,7 @@ fieldset {
 
 .segmented input:checked + span {
   background: var(--ink);
-  color: #fff;
+  color: var(--sheet);
   font-weight: 700;
 }
 
@@ -500,7 +500,7 @@ fieldset {
 }
 
 .dropzone[data-over='true'] {
-  background: #fffbe0;
+  background: var(--mark-wash);
   border-color: var(--ink);
   border-style: solid;
 }
@@ -817,11 +817,11 @@ fieldset {
 }
 
 .pair-row:hover {
-  background: #f6f7f5;
+  background: var(--hover);
 }
 
 .pair-row[aria-pressed='true'] {
-  background: #fffbe0;
+  background: var(--mark-wash);
   box-shadow: inset 4px 0 0 var(--ink);
 }
 
@@ -1080,7 +1080,7 @@ fieldset {
 }
 
 mark {
-  color: var(--ink);
+  color: var(--mark-ink);
   background: linear-gradient(
     100deg,
     rgba(255, 226, 74, 0) 0.4%,
@@ -1099,7 +1099,7 @@ mark {
 }
 
 mark[data-current='true'] {
-  background-color: #ffd21f;
+  background-color: var(--mark-current);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
@@ -1218,7 +1218,7 @@ mark[data-current='true'] {
 .meta-match article {
   border-left: 4px solid var(--marker-deep);
   padding: 8px 14px;
-  background: #fffdf0;
+  background: var(--mark-soft);
   border-radius: 0 var(--r-ctrl) var(--r-ctrl) 0;
 }
 
@@ -1232,7 +1232,7 @@ mark[data-current='true'] {
 }
 
 .table td.same {
-  background: #fffbe0;
+  background: var(--mark-wash);
 }
 
 .overflow {
@@ -1696,6 +1696,21 @@ details.template-row { display: block; }
   --r-sheet: 14px;
   --r-ctrl: 8px;
   --shadow-sheet: 0 1px 2px rgba(27, 34, 48, 0.04);
+  --on-accent: #ffffff;
+  --hover: #f6f7f5;
+  --dropzone: #fafbfc;
+  --mark-ink: #161a22;
+  --mark-wash: #fffbe0;
+  --mark-soft: #fffdf0;
+  --mark-current: #ffd21f;
+  --chip-on: #fff4c2;
+  --chip-on-rule: #ecd77a;
+  --edge-high: #c2414a;
+  --edge-mid: #9a5b00;
+  --edge-low: #b4bac4;
+  --logo-back: #eaf1f6;
+  --logo-back-rule: #43708f;
+  color-scheme: light;
 }
 
 :focus-visible { outline-offset: 3px; }
@@ -1714,14 +1729,14 @@ h2 { font-weight: 650; }
 .privacy-count { font-family: var(--font); }
 
 .btn { border-radius: var(--r-ctrl); border-width: 1px; border-color: var(--rule); }
-.btn-primary { background: var(--carbon); border-color: var(--carbon); color: #fff; }
+.btn-primary { background: var(--carbon); border-color: var(--carbon); color: var(--on-accent); }
 .btn-primary:hover:not(:disabled) { background: var(--carbon-deep); border-color: var(--carbon-deep); }
 .segmented input:checked + span { background: var(--carbon-wash); color: var(--carbon-deep); }
 .segmented input:checked:focus-visible + span { outline-color: var(--carbon); outline-offset: -4px; }
 input[type='number'], select { border-width: 1px; border-color: var(--rule); border-radius: var(--r-ctrl); background: var(--sheet); }
 select { width: 100%; }
 
-.dropzone { border: 1.5px dashed var(--rule); border-radius: 12px; background: #fafbfc; }
+.dropzone { border: 1.5px dashed var(--rule); border-radius: 12px; background: var(--dropzone); }
 .dropzone[data-over='true'] { background: var(--carbon-wash); border-color: var(--carbon); }
 
 .intake h1 { font-size: clamp(2rem, 1.3rem + 2vw, 2.75rem); line-height: 1.12; max-width: 18ch; }
@@ -1732,7 +1747,7 @@ select { width: 100%; }
 .results-head h1 { font-size: var(--t-xl); }
 .pair-row[aria-pressed='true'] { background: var(--carbon-wash); box-shadow: inset 3px 0 0 var(--carbon); }
 .chip { border-color: var(--rule); background: var(--sheet); }
-.chip[data-on='true'] { background: #fff4c2; border-color: #ecd77a; color: var(--ink); }
+.chip[data-on='true'] { background: var(--chip-on); border-color: var(--chip-on-rule); color: var(--ink); }
 .tab[aria-selected='true'] { border-bottom-color: var(--carbon); color: var(--carbon); }
 .contrib div { border-top: 0; background: var(--desk); border-radius: 10px; padding: 14px 16px; }
 .contrib div[data-strong='true'] { background: var(--carbon-wash); }
@@ -1744,7 +1759,7 @@ select { width: 100%; }
 
 .verdict { font-weight: 700; color: var(--ink); font-size: 1rem; }
 .traces { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.traces li { background: #fff4c2; border: 1px solid #ecd77a; border-radius: 999px; padding: 4px 12px; font-size: var(--t-sm); font-weight: 600; }
+.traces li { background: var(--chip-on); border: 1px solid var(--chip-on-rule); border-radius: 999px; padding: 4px 12px; font-size: var(--t-sm); font-weight: 600; }
 
 /* ---------- Peta penawar ---------- */
 .graph svg { max-width: 560px; margin: 4px auto 0; }
@@ -1819,5 +1834,100 @@ main { padding: 56px 32px 112px; }
 }
 .traces li::before {
   content: ''; position: absolute; left: 0; top: 0.22em; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--carbon-wash) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6 5.4-5.6' fill='none' stroke='%2343708f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+  background: var(--carbon-wash);
+}
+.traces li::after {
+  content: ''; position: absolute; left: 0; top: 0.22em; width: 18px; height: 18px;
+  background: var(--carbon);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6 5.4-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.3l2.6 2.6 5.4-5.6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 18px no-repeat;
+}
+
+/* ---------- Panel Mode uji tetap terlihat ----------
+   Panel menempel di bawah header saat halaman digulir. Kalau lebih tinggi dari layar,
+   panel digulir sendiri dan tombol kirim tetap terlihat di bawahnya. */
+@media (min-width: 1041px) {
+  .lab-form {
+    top: 84px;
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+  }
+  .lab-form > button[type='submit'] {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    box-shadow: 0 0 0 32px var(--sheet);
+  }
+}
+
+/* ---------- Tema gelap ----------
+   Meja jadi gelap, lembar jadi abu arang. Stabilo tetap kuning dengan teks gelap
+   di atasnya supaya bukti yang sama tetap paling menonjol. */
+:root[data-theme='dark'] {
+  --desk: #0f1318;
+  --desk-deep: #1c222b;
+  --sheet: #171c23;
+  --ink: #e6e9ee;
+  --ink-soft: #c2c8d2;
+  --graphite: #929bab;
+  --rule: #2d3540;
+  --rule-soft: #232a33;
+  --carbon: #7fb0d1;
+  --carbon-deep: #a3c8e0;
+  --carbon-wash: #1d2d3a;
+  --focus: #8cc0e3;
+  --alert: #f07c84;
+  --alert-wash: #3a1d21;
+  --amber: #e0a85a;
+  --amber-wash: #33270f;
+  --marker: #ffe680;
+  --marker-deep: #e6c13a;
+  --on-accent: #0f1318;
+  --hover: #1f262f;
+  --dropzone: #141920;
+  --mark-ink: #161a22;
+  --mark-wash: #3a3412;
+  --mark-soft: #2a2610;
+  --mark-current: #ffd21f;
+  --chip-on: #3a3412;
+  --chip-on-rule: #8a7a2a;
+  --edge-high: #f07c84;
+  --edge-mid: #e0a85a;
+  --edge-low: #5c6573;
+  --logo-back: #1d2d3a;
+  --logo-back-rule: #7fb0d1;
+  --shadow-sheet: 0 1px 2px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] img { filter: brightness(0.92); }
+
+/* ---------- Tombol tema ---------- */
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-ctrl);
+  background: var(--sheet);
+  color: var(--ink);
+  cursor: pointer;
+}
+.theme-toggle:hover { background: var(--hover); }
+.theme-toggle svg { width: 18px; height: 18px; }
+
+@media print {
+  :root[data-theme='dark'] {
+    --desk: #ffffff; --sheet: #ffffff; --ink: #000000; --ink-soft: #222222; --graphite: #444444;
+    --rule: #999999; --rule-soft: #cccccc; --mark-wash: #fffbe0; --mark-soft: #fffdf0; --chip-on: #fff4c2;
+    color-scheme: light;
+  }
+  .theme-toggle { display: none !important; }
 }

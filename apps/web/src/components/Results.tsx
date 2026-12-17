@@ -128,19 +128,19 @@ export function Results({
           <div className="legend" aria-hidden="true">
             <span>
               <svg width="28" height="10">
-                <line x1="2" y1="5" x2="26" y2="5" stroke="#C2414A" strokeWidth="4" strokeLinecap="round" />
+                <line x1="2" y1="5" x2="26" y2="5" style={{ stroke: 'var(--edge-high)' }} strokeWidth="4" strokeLinecap="round" />
               </svg>
               Indikasi tinggi
             </span>
             <span>
               <svg width="28" height="10">
-                <line x1="2" y1="5" x2="26" y2="5" stroke="#9A5B00" strokeWidth="2" strokeLinecap="round" />
+                <line x1="2" y1="5" x2="26" y2="5" style={{ stroke: 'var(--edge-mid)' }} strokeWidth="2" strokeLinecap="round" />
               </svg>
               Indikasi sedang
             </span>
             <span>
               <svg width="28" height="10">
-                <line x1="2" y1="5" x2="26" y2="5" stroke="#8b939c" strokeWidth="1" strokeDasharray="3 4" strokeLinecap="round" />
+                <line x1="2" y1="5" x2="26" y2="5" style={{ stroke: 'var(--graphite)' }} strokeWidth="1" strokeDasharray="3 4" strokeLinecap="round" />
               </svg>
               Indikasi rendah
             </span>

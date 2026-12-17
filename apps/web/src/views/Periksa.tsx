@@ -137,10 +137,10 @@ export function Periksa() {
           }}
         >
           <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
-            <rect x="9" y="6" width="26" height="34" rx="2" fill="#fff" stroke="#1C2128" strokeWidth="2" />
-            <rect x="21" y="16" width="26" height="34" rx="2" fill="#fff" stroke="#1C2128" strokeWidth="2" />
+            <rect x="9" y="6" width="26" height="34" rx="2" style={{ fill: 'var(--sheet)', stroke: 'var(--ink)' }} strokeWidth="2" />
+            <rect x="21" y="16" width="26" height="34" rx="2" style={{ fill: 'var(--sheet)', stroke: 'var(--ink)' }} strokeWidth="2" />
             <rect x="22" y="17" width="12" height="22" fill="#FFE24A" />
-            <path d="M26 25h16M26 31h16M26 37h11" stroke="#1C2128" strokeWidth="2" strokeLinecap="round" />
+            <path d="M26 25h16M26 31h16M26 37h11" style={{ stroke: 'var(--ink)' }} strokeWidth="2" strokeLinecap="round" />
           </svg>
           <h2 id="unggah">Seret dokumen penawaran ke sini</h2>
           <p className="hint">PDF, DOCX, atau ZIP unduhan SPSE. Bisa satu folder berisi folder per penawar.</p>

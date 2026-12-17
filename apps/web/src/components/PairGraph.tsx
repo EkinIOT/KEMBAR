@@ -5,7 +5,7 @@ import type { AnalysisResult } from '@kembar/engine/core';
 const W = 560;
 const H = 360;
 const RANK = { rendah: 0, sedang: 1, tinggi: 2 } as const;
-const COLOR = { tinggi: '#C2414A', sedang: '#9A5B00', rendah: '#b4bac4' } as const;
+const COLOR = { tinggi: 'var(--edge-high)', sedang: 'var(--edge-mid)', rendah: 'var(--edge-low)' } as const;
 
 interface Node extends SimulationNodeDatum {
   id: string;
@@ -91,10 +91,9 @@ export function PairGraph({
               y1={a.y}
               x2={b.x}
               y2={b.y}
-              stroke={COLOR[p.level]}
               strokeWidth={width}
               strokeDasharray={p.level === 'rendah' && !animate ? '3 5' : undefined}
-              style={animate ? ({ '--len': len, '--delay': `${i * 0.12}s` } as CSSProperties) : undefined}
+              style={{ stroke: COLOR[p.level], ...(animate ? ({ '--len': len, '--delay': `${i * 0.12}s` } as CSSProperties) : {}) }}
             />
             <line className="edge-hit" x1={a.x} y1={a.y} x2={b.x} y2={b.y}>
               <title>
