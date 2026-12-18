@@ -1,12 +1,14 @@
+import { useId } from 'react';
 import type { QueueItem } from '../lib/pipeline';
 import { bytes } from '../lib/format';
 
 export function Queue({ items }: { items: QueueItem[] }) {
+  const uid = useId();
   const done = items.filter((i) => i.status === 'selesai' || i.status === 'gagal').length;
   const total = items.length;
   return (
-    <section className="sheet queue" aria-labelledby="membaca" aria-busy="true">
-      <h1 id="membaca">Membaca dokumen</h1>
+    <section className="sheet queue" aria-labelledby={uid} aria-busy="true">
+      <h1 id={uid}>Membaca dokumen</h1>
       <p className="hint" style={{ marginTop: 6 }}>
         Semua dibaca di perangkat ini. Tidak ada yang diunggah.
       </p>

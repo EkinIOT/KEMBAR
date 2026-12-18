@@ -48,7 +48,7 @@ export function PairGraph({
       for (const id of [p.a, p.b]) if (!order.includes(id)) order.push(id);
     for (const b of result.bidders) if (!order.includes(b.id)) order.push(b.id);
     const n = order.length;
-    const R = Math.min(W / 2 - 120, H / 2 - 46);
+    const R = Math.min(W / 2 - 136, H / 2 - 60);
     // Putar lingkaran supaya pasangan teratas berada simetris di bagian atas.
     const start = -Math.PI / 2 - (n > 1 ? Math.PI / n : 0);
     const nodes: Node[] = order.map((id, i) => {
@@ -93,7 +93,7 @@ export function PairGraph({
               y2={b.y}
               strokeWidth={width}
               strokeDasharray={p.level === 'rendah' && !animate ? '3 5' : undefined}
-              style={{ stroke: COLOR[p.level], ...(animate ? ({ '--len': len, '--delay': `${i * 0.12}s` } as CSSProperties) : {}) }}
+              style={{ stroke: COLOR[p.level], ...(animate ? ({ '--len': len, '--delay': `${Math.min(i * 0.12, 1.5)}s` } as CSSProperties) : {}) }}
             />
             <line className="edge-hit" x1={a.x} y1={a.y} x2={b.x} y2={b.y}>
               <title>
@@ -105,16 +105,17 @@ export function PairGraph({
       })}
       {layout.nodes.map((n) => {
         const p = layout.pos.get(n.id)!;
-        const lines = wrapLabel(shortName(n.name));
+        const lines = wrapLabel(shortName(n.name)).map(line => line.length > 12 ? line.slice(0, 11) + '…' : line);
         const active = n.id === selA || n.id === selB;
         const cos = Math.cos(p.ang);
         const sin = Math.sin(p.ang);
         const anchor = cos > 0.3 ? 'start' : cos < -0.3 ? 'end' : 'middle';
         const lx = cos * 20;
-        const lh = 16;
+        const lh = 18;
         const ly = sin * 20 + (sin > 0.3 ? 12 : sin < -0.3 ? -6 - lh * (lines.length - 1) : 5 - (lh * (lines.length - 1)) / 2);
         return (
           <g key={n.id} className="node" data-active={active} data-linked={linked.has(n.id)} transform={`translate(${p.x},${p.y})`}>
+            <title>{n.name}</title>
             <circle r={9} />
             <text textAnchor={anchor} x={lx} y={ly}>
               {lines.map((l, i) => (

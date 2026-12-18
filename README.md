@@ -25,13 +25,21 @@ Keempat skor digabung dengan regresi logistik menjadi peluang. Pasangan ditandai
 
 ## Fitur
 
-1. Unggah PDF, DOCX, ZIP unduhan SPSE, atau satu folder berisi folder per penawar.
+1. Pilih PDF, DOCX, ZIP unduhan SPSE, atau satu folder berisi folder per penawar.
 2. Peta hubungan penawar: garis makin tebal makin kuat indikasinya.
 3. Bukti berdampingan: kalimat yang sama distabilo di kedua dokumen, typo kembar dengan konteksnya, grafik rasio harga per item, dan tabel metadata.
 4. Data pembanding opsional dari pokja: dokumen pemilihan (kalimatnya tidak dihitung) dan daftar HPS (penawar yang hanya memberi diskon rata dari HPS dikenali, sehingga alarm palsu turun).
 5. Mode uji: buat paket tender fiktif dengan jumlah penawar, jumlah yang bersekongkol, dan cara penyamaran pilihan sendiri. PDF-nya benar-benar dibuat lalu dibaca ulang. Kunci jawaban disembunyikan sampai dibuka.
 6. Laporan JSON berisi sidik SHA-256 setiap berkas, versi mesin, bobot, hasil, dan sidik laporan itu sendiri.
-7. Penghitung unggahan di bagian atas halaman, dibaca langsung dari Resource Timing API peramban. Header Content-Security-Policy `connect-src 'self'` membuat peramban menolak permintaan ke situs lain.
+7. Panel "Diproses lokal" menghitung permintaan fetch, XHR, dan beacon yang teramati. Konfigurasi Vercel menetapkan `connect-src 'self' data: blob:`.
+8. Pemeriksa dapat menulis catatan klarifikasi dan menandai pasangan yang sudah ditinjau. Catatan bertahan selama berpindah menu di tab yang sama dan masuk ke laporan JSON. Simpan laporan di lokasi yang sesuai karena memuat kutipan dan metadata.
+
+## Demo dengan data sintetis
+
+1. Tekan **Periksa paket contoh**. Buka garis hubungan, lalu pilih **Salah ketik sama** atau **Kalimat sama** untuk melihat kedua kutipan.
+2. Di **Mode uji**, pilih **Diskon rata dari HPS**. Buka kunci jawaban dan bandingkan kedua kondisi pada enam PDF yang sama. Paket 38 berisi penawar independen. Tiga pasangan ditandai tanpa HPS dan nol dengan HPS.
+3. Pilih **Buat paket baru**, lalu **Batas deteksi**. Periksa kunci untuk melihat pasangan yang tidak tertangkap saat banyak jejak berubah.
+4. Kembali ke **Periksa** untuk meninjau catatan awal. Unduh JSON sebelum mengganti paket atau memuat ulang tab.
 
 ## Akurasi
 

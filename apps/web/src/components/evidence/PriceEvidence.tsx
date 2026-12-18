@@ -1,11 +1,20 @@
+import { useEffect, useState } from 'react';
 import type { PairResult } from '@kembar/engine/core';
 import { num, rupiah } from '../../lib/format';
 
-const W = 1000;
 const H = 230;
 const PAD = { l: 52, r: 16, t: 16, b: 28 };
 
 export function PriceEvidenceView({ pair, nameA, nameB }: { pair: PairResult; nameA: string; nameB: string }) {
+  const [compact, setCompact] = useState(() => matchMedia('(max-width: 720px)').matches);
+  useEffect(() => {
+    const query = matchMedia('(max-width: 720px)');
+    const sync = () => setCompact(query.matches);
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  const W = compact ? 380 : 1000;
   const e = pair.price;
   if (e.matched < 2)
     return (
@@ -27,8 +36,7 @@ export function PriceEvidenceView({ pair, nameA, nameB }: { pair: PairResult; na
     <>
       <details className="more"><summary>Cara membaca grafik ini</summary><p className="explain">
         Setiap titik adalah satu item pekerjaan yang ada di kedua penawaran. Tingginya menunjukkan seberapa jauh rasio harga item itu dari
-        rasio tengah. Penawar yang menghitung sendiri menghasilkan titik yang menyebar. Titik yang berbaris rata menandakan satu daftar harga
-        dikalikan satu angka.
+        rasio tengah. Penawar yang menghitung sendiri menghasilkan titik yang menyebar. Titik yang berbaris rata juga bisa muncul ketika kedua penawar memakai acuan harga yang sama.
       </p></details>
       {e.bothFlatToHps && (
         <p className="notice" style={{ marginBottom: 14 }}>
@@ -42,8 +50,8 @@ export function PriceEvidenceView({ pair, nameA, nameB }: { pair: PairResult; na
           </>
         ) : (
           <>
-            Harga {nameA} = <strong>{num(med, 3)}×</strong> harga {nameB}, konsisten di {within} dari {e.matched} item.{' '}
-            {flat ? 'Seperti dikalikan satu angka.' : e.bothFlatToHps ? '' : 'Polanya menyebar, wajar.'}
+            Median rasio harga {nameA} terhadap {nameB} adalah <strong>{num(med, 3)}×</strong>. Sebanyak {within} dari {e.matched} item berada dalam selisih 1% dari median.{' '}
+            {flat ? 'Periksa apakah keduanya memakai acuan yang sama.' : ''}
           </>
         )}
       </p>
@@ -68,14 +76,15 @@ export function PriceEvidenceView({ pair, nameA, nameB }: { pair: PairResult; na
             </circle>
           ))}
           <text x={PAD.l} y={H - 6}>
-            Item pekerjaan sesuai urutan di tabel {nameA}
+            Urutan item pekerjaan
           </text>
           <text x={W - PAD.r} y={PAD.t + 10} textAnchor="end">
-            Pita kuning: selisih ≤ 1%
+            Selisih ≤ 1%
           </text>
         </svg>
       </figure>
-      <div className="price-table">
+      <div className="price-key"><span>A · {nameA}</span><span>B · {nameB}</span></div>
+      <div className="price-table" tabIndex={0} aria-label="Harga per item">
         <table className="table">
           <thead>
             <tr>
@@ -89,9 +98,9 @@ export function PriceEvidenceView({ pair, nameA, nameB }: { pair: PairResult; na
             {e.rows.map((r) => (
               <tr key={r.label}>
                 <td>{r.label}</td>
-                <td className="num">{rupiah(r.a)}</td>
-                <td className="num">{rupiah(r.b)}</td>
-                <td className="num mono">{num(r.ratio, 4)}</td>
+                <td className="num"><span className="price-tag">A </span>{rupiah(r.a)}</td>
+                <td className="num"><span className="price-tag">B </span>{rupiah(r.b)}</td>
+                <td className="num mono"><span className="price-tag">Rasio </span>{num(r.ratio, 4)}</td>
               </tr>
             ))}
           </tbody>

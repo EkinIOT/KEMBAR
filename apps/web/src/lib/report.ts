@@ -1,5 +1,7 @@
 import { sha256Hex, WEIGHTS, type AnalysisResult } from '@kembar/engine/core';
 
+export interface ReviewNote { text: string; checked: boolean }
+
 export function nameOf(result: AnalysisResult, id: string): string {
   return result.bidders.find((b) => b.id === id)?.name ?? id;
 }
@@ -19,7 +21,7 @@ export function download(filename: string, data: BlobPart, type: string) {
  * Laporan JSON yang bisa diperiksa ulang: berisi sidik SHA-256 setiap berkas,
  * versi mesin dan bobot yang dipakai, lalu sidik laporan itu sendiri.
  */
-export async function buildReport(result: AnalysisResult, packageName: string) {
+export async function buildReport(result: AnalysisResult, packageName: string, notes: Record<string, ReviewNote> = {}) {
   const body = {
     aplikasi: 'KEMBAR',
     versiMesin: result.engineVersion,
@@ -34,12 +36,14 @@ export async function buildReport(result: AnalysisResult, packageName: string) {
     pasangan: result.pairs.map((p) => ({
       penawarA: nameOf(result, p.a),
       penawarB: nameOf(result, p.b),
+      tinjauan: notes[`${p.a}-${p.b}`] ?? null,
       peluang: Number(p.probability.toFixed(4)),
       tingkat: p.level,
       skorBukti: Object.fromEntries(Object.entries(p.features).map(([k, v]) => [k, Number(v.toFixed(4))])),
-      kalimatSama: p.text.passages.map((x) => ({ kata: x.words, kutipanA: excerpt(result, p.a, x.a) })),
+      kalimatSama: p.text.passages.map((x) => ({ kata: x.words, kutipanA: excerpt(result, p.a, x.a), kutipanB: excerpt(result, p.b, x.b) })),
       salahKetikSama: p.typo.typos,
       harga: {
+        diabaikanKarenaHps: Boolean(p.price.bothFlatToHps),
         itemCocok: p.price.matched,
         rasioMedian: Number.isFinite(p.price.medianRatio) ? Number(p.price.medianRatio.toFixed(5)) : null,
         simpanganLogRasio: Number.isFinite(p.price.spread) ? Number(p.price.spread.toFixed(5)) : null,

@@ -22,14 +22,14 @@ Auditor terbiasa menaruh dua dokumen berdampingan di meja lalu menandai bagian y
 
 | Heuristik | Penerapan |
 | --- | --- |
-| 1. Visibilitas status sistem | Antrean baca per berkas dengan status Menunggu, Membaca, Selesai, Gagal, plus bilah kemajuan. Penghitung "0 unggahan" selalu terlihat di atas. Waktu analisis ditampilkan. |
+| 1. Visibilitas status sistem | Antrean baca per berkas dengan status Menunggu, Membaca, Selesai, Gagal, plus bilah kemajuan. Menu "Diproses lokal" menjelaskan penghitung permintaan jaringan. Waktu analisis ditampilkan. |
 | 2. Kesesuaian dengan dunia nyata | Istilah pengadaan: pokja, HPS, dokumen pemilihan, penawar, SPSE. Angka format Indonesia (1.250.000, 0,97). Metafora meja periksa dan stabilo. |
-| 3. Kendali dan kebebasan pengguna | "Periksa paket lain" kapan saja. Dokumen pembanding bisa dihapus. Kunci jawaban Mode uji bisa dibuka dan ditutup. Tidak ada data tersimpan setelah tab ditutup. |
+| 3. Kendali dan kebebasan pengguna | "Periksa paket lain" kapan saja. Dokumen pembanding bisa dihapus. Kunci jawaban Mode uji bisa dibuka dan ditutup. Hanya pilihan tema yang disimpan aplikasi setelah tab ditutup. |
 | 4. Konsistensi dan standar | Satu skala tingkat (rendah, sedang, tinggi) dengan warna dan bentuk penanda yang sama di peta, daftar, dan detail. Nama aksi sama di tombol dan judul. |
 | 5. Pencegahan kesalahan | Format berkas dicek sebelum dibaca. PDF tanpa teks diberi tahu sejak awal. Butuh minimal dua penawar, dan pesan menjelaskan cara mengelompokkan berkas. |
-| 6. Mengenali, bukan mengingat | Chip jejak di setiap baris pasangan menunjukkan bukti apa saja yang ada tanpa membuka detail. Tab bukti menampilkan jumlah temuannya. |
+| 6. Mengenali, bukan mengingat | Daftar merangkum jejak dengan skor minimal 0,30. Tab bukti menampilkan jumlah temuannya. |
 | 7. Fleksibilitas dan efisiensi | Pilih berkas, pilih folder, seret dan lepas, atau ZIP SPSE. Tab bukti bisa dipindah dengan panah kiri dan kanan. Navigasi "Sebelumnya/Berikutnya" antarbagian teks yang sama. |
-| 8. Desain estetis dan minimalis | Satu warna menonjol (stabilo) untuk bukti, merah hanya untuk indikasi tinggi. Tidak ada ilustrasi dekoratif atau gradasi. |
+| 8. Desain estetis dan minimalis | Stabilo menandai temuan dan pilihan. Merah menandai indikasi tinggi dan kesalahan. |
 | 9. Membantu mengenali dan memulihkan kesalahan | Pesan kesalahan menyebut berkas, apa yang salah, dan cara memperbaikinya, misalnya "ZIP tidak bisa dibuka. Pastikan berkas tidak rusak atau terkunci kata sandi." |
 | 10. Bantuan dan dokumentasi | Halaman Cara kerja menjelaskan metode, bobot, akurasi, dan batasan. Setiap tab bukti diawali satu paragraf penjelasan cara membacanya. |
 
@@ -37,10 +37,10 @@ Auditor terbiasa menaruh dua dokumen berdampingan di meja lalu menandai bagian y
 
 Sistem yang menandai orang sebagai "terindikasi bersekongkol" harus bisa dipertanggungjawabkan:
 
-1. Setiap peluang disertai kalimat ringkasan yang dirakit dari bukti, misalnya "Tiga jenis jejak ditemukan: 6 bagian kalimat identik (182 kata), 2 salah ketik yang sama, dan harga A hampir selalu 0,943 kali harga B di 21 item."
+1. Empat tab merangkum jejak yang bisa diperiksa. Contohnya, tab harga menampilkan jumlah item dan median rasio harga.
 2. Kekuatan tiap jenis bukti ditampilkan terpisah (Kuat, Sedang, Lemah, Tidak ada) dengan angkanya.
 3. Peluang tidak pernah ditulis 1,00. Di atas 0,995 tampil "> 0,99", karena model ini memang tidak sepasti itu.
-4. Pasangan dengan satu bukti saja diberi catatan bahwa bukti tunggal bisa punya penjelasan wajar.
+4. Pertanyaan klarifikasi merujuk pada jejak terpilih. Pemeriksa dapat mencatat penjelasan dan menandai pasangan yang sudah ditinjau.
 5. Halaman Cara kerja menampilkan cara penyamaran yang tidak tertangkap, bukan hanya angka yang bagus.
 
 ## Hukum Fitts dan Hick
@@ -49,7 +49,7 @@ Tombol utama berukuran minimal 44 piksel. Zona seret-lepas mengisi hampir seluru
 
 ## Aksesibilitas (WCAG 2.2)
 
-1. Kontras teks utama #1C2128 di atas putih 16,2:1. Teks sekunder #5A626C di atas putih 6,2:1 dan di atas latar meja 4,9:1. Merah indikasi tinggi 6,6:1, cokelat indikasi sedang 5,4:1. Semua di atas batas AA 4,5:1.
+1. Teks dan permukaan mengikuti tema terang atau gelap. Stabilo menggunakan teks gelap di kedua tema.
 2. Tingkat indikasi tidak dibedakan dengan warna saja: kotak penuh untuk tinggi, setengah untuk sedang, garis tepi untuk rendah. Garis rendah di peta putus-putus.
 3. Semua kontrol bisa dipakai dengan keyboard, fokus terlihat dengan cincin biru 3 piksel, ada tautan "Lewati ke konten utama".
 4. Tab bukti memakai peran ARIA tablist, tab, tabpanel. Kemajuan baca memakai progressbar dan aria-live.
@@ -59,11 +59,11 @@ Tombol utama berukuran minimal 44 piksel. Zona seret-lepas mengisi hampir seluru
 
 ## Privasi sebagai bagian dari pengalaman
 
-Pokja tidak boleh membocorkan dokumen penawaran. Kalau aplikasi meminta unggah ke server, pengguna yang hati-hati tidak akan memakainya. KEMBAR memproses semuanya di peramban, lalu membuktikannya di layar: penghitung unggahan membaca Resource Timing API, dan header CSP `connect-src 'self'` membuat peramban menolak permintaan ke situs lain. Klaim privasi bisa dicek sendiri lewat tab Network di alat pengembang.
+Dokumen dibaca di peramban. Di Vercel, CSP membatasi tujuan koneksi melalui `connect-src 'self' data: blob:`. Panel "Diproses lokal" menghitung permintaan fetch, XHR, atau beacon yang terlihat oleh Resource Timing. Penghitung tidak menunjukkan isi data. Periksa panel Network untuk melihat permintaan saat analisis berlangsung.
 
 ## Gerak
 
-Hanya ada dua animasi. Saat hasil muncul, garis di peta digambar dari yang paling lemah ke yang paling kuat, sehingga mata berakhir di pasangan terpenting. Saat tab Kalimat sama dibuka, stabilo "digoreskan" dari kiri ke kanan sebagai jawaban atas aksi pengguna. Selebihnya diam.
+Folder merespons fokus, garis pada peta muncul berurutan, dan stabilo menyapu potongan teks yang cocok. Pengguna dapat mengurangi gerak melalui pengaturan sistem.
 
 ## Rujukan
 

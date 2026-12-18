@@ -1,34 +1,29 @@
-# Keputusan desain visual
+# Meja periksa KEMBAR
 
-## Gagasan
+KEMBAR menempatkan dua penawaran berdampingan. Garis penghubung dan stabilo kuning menunjukkan apa yang perlu dibandingkan. Beranda memisahkan ilustrasi fiktif dari hasil analisis. Contoh di beranda bisa diganti antara salah ketik, kalimat, harga dan metadata. Tombol "Periksa paket contoh" membuat enam PDF yang dibaca kembali oleh mesin.
 
-Meja periksa auditor. Halaman adalah permukaan meja abu-abu dingin, dokumen penawaran adalah lembar putih, dan kesamaan ditandai stabilo kuning. Stabilo dipilih karena memang alat yang dipakai pemeriksa dokumen, bukan hiasan.
+## Tampilan
 
-Satu elemen yang boleh menonjol adalah stabilo. Semua yang lain dibuat tenang.
-
-## Warna
-
-| Nama | Hex | Peran |
+| Unsur | Tema terang | Fungsi |
 | --- | --- | --- |
-| Meja | #E3E6E1 | Latar halaman |
-| Lembar | #FFFFFF | Panel dan dokumen |
-| Tinta | #1C2128 | Teks utama, tombol utama |
-| Grafit | #5A626C | Teks sekunder |
-| Stabilo | #FFE24A | Bukti yang sama, pilihan aktif |
-| Merah tinta | #B42318 | Hanya untuk indikasi tinggi |
-| Cokelat | #9A5B00 | Indikasi sedang |
-| Biru fokus | #1F5FD1 | Cincin fokus keyboard |
+| Permukaan meja | #F6F6F3 | Memisahkan lembar dari latar halaman |
+| Lembar | #FFFFFF | Dokumen, formulir dan panel bukti |
+| Tinta | #191B1A | Judul, nama penawar dan kontrol aktif |
+| Stabilo | #FFDF46 | Bukti, pilihan dan pintu masuk demo |
+| Merah | #C2414A | Indikasi tinggi dan kesalahan |
+| Cokelat | #904F00 | Indikasi sedang |
+| Biru | #255DCA | Fokus keyboard |
 
-## Huruf
+Archivo dipakai untuk judul dan Atkinson Hyperlegible Next untuk antarmuka. Nilai rasio dan sidik berkas memakai huruf monospace. Font aplikasi dimuat dari aset lokal. Gambar folder, logo dan dua lembar contoh dibuat dengan SVG serta CSS.
 
-Atkinson Hyperlegible Next untuk semua teks antarmuka, Atkinson Hyperlegible Mono hanya untuk nilai mesin (SHA-256, rasio harga). Keluarga ini dibuat Braille Institute untuk keterbacaan, cocok untuk pengguna yang membaca angka harga dan kode dokumen seharian. Skala ukuran rasio 1,25 dari 16 piksel.
+Pada layar sempit, bagian pilih berkas dan contoh paket tampil sebelum ilustrasi. Tabel harga berubah menjadi daftar per item dengan penanda A dan B. Nilai rupiah tidak dipotong ke baris baru. Pengaturan pengurangan gerak berlaku pada animasi stabilo dan peta.
 
-## Yang sengaja dihindari
+## Pemeriksaan
 
-Riset tentang tampilan "AI slop" menunjukkan pola yang muncul di hampir semua halaman buatan AI: gradasi ungu, kartu identik dengan bayangan sama, label huruf kapital di atas setiap judul, latar krem dengan aksen terakota, emoji sebagai ikon, satu kata di judul yang diberi warna berbeda. KEMBAR tidak memakai satu pun.
+Peta dan daftar memakai filter yang sama. Hanya pasangan yang lolos filter yang dapat dibuka. Pilih baris atau garis untuk melihat temuan. Gunakan panah antarpenawar untuk berpindah pasangan. Empat tab menunjukkan ringkasan setiap jejak dan membuka bukti yang mendasarinya. Skor dan penjelasan model berperan sebagai informasi pendukung.
 
-Penggantinya diambil dari dunia pengadaan: lembar dokumen dengan sudut hampir siku, stabilo yang tepinya tidak rata, contoh nyata typo kembar di halaman depan, dan grafik yang langsung menunjukkan perbedaan pola harga (titik menyebar untuk penawar jujur, titik berbaris untuk harga yang dikalikan).
+Catatan dan status tinjauan melekat pada pasangan dalam satu paket. Kedua tampilan HPS dalam simulasi berbagi catatan karena merujuk ke dokumen yang sama. Pengguna dapat berpindah menu tanpa kehilangan sesi. Memuat ulang tab menghapus sesi. Laporan JSON menyertakan semua catatan dan kutipan kedua pihak. Cetak menampilkan bukti yang sedang dibuka.
 
-## Tata letak
+## Simulasi
 
-Halaman depan langsung berupa alat kerja: penjelasan dan contoh di kiri, zona unggah di kanan. Tidak ada halaman pemasaran. Hasil mengikuti urutan Shneiderman: peta dan daftar di atas, detail pasangan di bawah.
+Tiga pilihan kasus mengisi parameter generator. KEMBAR hanya membuat dan membaca PDF sekali per paket, kemudian menghitung dua hasil dari data yang sama. Kunci jawaban berasal dari generator. Seluruh angka pada halaman Cara kerja berasal dari uji sintetis dan tidak dapat dianggap sebagai tingkat akurasi lapangan.
