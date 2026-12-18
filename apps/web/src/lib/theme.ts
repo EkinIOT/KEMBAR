@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 export type Theme = 'light' | 'dark';
 
 const KEY = 'kembar-theme';
-const THEME_COLOR: Record<Theme, string> = { light: '#F3F5F7', dark: '#0F1318' };
+const THEME_COLOR: Record<Theme, string> = { light: '#F6F6F3', dark: '#131614' };
 
 const saved = (): Theme | null => {
   try {

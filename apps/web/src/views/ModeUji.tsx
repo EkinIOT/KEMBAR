@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { DISGUISES, generateTender, type AnalysisResult, type Disguise, type InputFile, type SynthTender } from '@kembar/engine/core';
+import { useState } from 'react';
+import { DISGUISES, generateTender, type AnalysisResult, type Disguise, type InputFile, type SynthOptions, type SynthTender } from '@kembar/engine/core';
 import type { QueueItem } from '../lib/pipeline';
 import { download, nameOf } from '../lib/report';
 import { LEVEL_LABEL } from '../lib/format';
+import { Icon } from '../components/Logo';
 import { Queue } from '../components/Queue';
 import { Results } from '../components/Results';
 
 interface Done {
   tender: SynthTender;
   files: InputFile[];
-  result: AnalysisResult;
+  plain: AnalysisResult;
+  adjusted: AnalysisResult;
 }
 
 const randomSeed = () => Math.floor(Math.random() * 900000) + 100000;
@@ -23,41 +25,32 @@ export function ModeUji() {
   const [reading, setReading] = useState<QueueItem[] | null>(null);
   const [done, setDone] = useState<Done | null>(null);
   const [reveal, setReveal] = useState(false);
-  const formRef = useRef<HTMLFormElement>(null);
-  const [moreBelow, setMoreBelow] = useState(false);
+  const [failure, setFailure] = useState(false);
 
-  // Panah bawah muncul selama isi panel masih ada yang tersembunyi di bawah.
-  useEffect(() => {
-    const el = formRef.current;
-    if (!el) return;
-    const check = () => setMoreBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 8);
-    check();
-    el.addEventListener('scroll', check, { passive: true });
-    const ro = new ResizeObserver(check);
-    ro.observe(el);
-    return () => {
-      el.removeEventListener('scroll', check);
-      ro.disconnect();
-    };
-  }, []);
-
-  const scrollFormDown = () => {
-    const el = formRef.current;
-    if (!el) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
-  };
-
-  async function go() {
+  async function go(options: SynthOptions, withHps = useHps) {
+    setFailure(false);
     setReveal(false);
     setDone(null);
     setReading([]);
-    const tender = generateTender({ bidders, colluders, disguise, seed });
-    const { makeFiles, run } = await import('../lib/pipeline');
-    const files = await makeFiles(tender);
-    const { result } = await run(files, setReading, { hpsText: useHps ? tender.hpsLines.join('\n') : undefined });
-    setReading(null);
-    if (result) setDone({ tender, files, result });
+    setBidders(options.bidders);
+    setColluders(options.colluders);
+    setDisguise(options.disguise);
+    setSeed(options.seed);
+    setUseHps(withHps);
+    window.scrollTo(0, 0);
+    try {
+      const tender = generateTender(options);
+      const { makeFiles, run, compareHps } = await import('../lib/pipeline');
+      const files = await makeFiles(tender);
+      const { result } = await run(files, setReading);
+      if (!result) throw new Error();
+      const adjusted = compareHps(result, tender.hpsLines.join('\n'));
+      setDone({ tender, files, plain: result, adjusted });
+    } catch {
+      setFailure(true);
+    } finally {
+      setReading(null);
+    }
   }
 
   async function downloadZip() {
@@ -70,26 +63,24 @@ export function ModeUji() {
 
   const form = (
     <form
-      ref={formRef}
       className="sheet lab-form"
       onSubmit={(e) => {
         e.preventDefault();
-        go();
+        go({ bidders, colluders, disguise, seed });
       }}
-      noValidate
     >
       <div>
-        <h1>Mode uji</h1>
+        <h1>Atur simulasi sendiri</h1>
         <p className="hint" style={{ marginTop: 6 }}>
-          Buat tender fiktif, lalu lihat apakah KEMBAR bisa menemukan yang bersekongkol.
+          Tentukan jumlah penawar dan cara mereka menyusun dokumen.
         </p>
       </div>
 
       <div className="field">
-        <label htmlFor="n-bidders">Jumlah penawar</label>
+        <label htmlFor="n-bidders">Jumlah penawar <output>{bidders}</output></label>
         <input
           id="n-bidders"
-          type="number"
+          type="range"
           min={3}
           max={10}
           value={bidders}
@@ -97,7 +88,7 @@ export function ModeUji() {
           aria-describedby="n-bidders-hint"
         />
         <span id="n-bidders-hint" className="hint">
-          Antara 3 dan 10.
+          {bidders} penawar menghasilkan {bidders * (bidders - 1) / 2} pasangan.
         </span>
       </div>
 
@@ -129,15 +120,15 @@ export function ModeUji() {
           ))}
         </select>
         <span id="disguise-hint" className="hint">
-          {DISGUISES.find((d) => d.id === disguise)?.detail}
+          {colluders ? DISGUISES.find((d) => d.id === disguise)?.detail : 'Semua penawar menyusun dokumen secara mandiri.'}
         </span>
       </div>
 
       <label className="check">
         <input type="checkbox" checked={useHps} onChange={(e) => setUseHps(e.target.checked)} />
         <span>
-          <strong>Sertakan daftar HPS</strong>
-          <small>Mengurangi alarm palsu.</small>
+          <strong>Buka hasil dengan HPS</strong>
+          <small>Anda bisa beralih setelah pemeriksaan.</small>
         </span>
       </label>
 
@@ -154,51 +145,48 @@ export function ModeUji() {
         </span>
       </div>
 
-      <div className="lab-submit" data-more={moreBelow}>
-        {moreBelow && (
-          <button type="button" className="scroll-more" onClick={scrollFormDown} aria-label="Gulir ke pengaturan berikutnya" title="Lihat pengaturan lainnya">
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M5 8l5 5 5-5" />
-            </svg>
-          </button>
-        )}
-        <button className="btn btn-primary" type="submit" disabled={reading !== null}>
-          {reading !== null ? 'Sedang memeriksa' : 'Buat paket dan periksa'}
-        </button>
-      </div>
+      <button className="btn btn-primary" type="submit">Buat paket dan periksa <Icon name="arrow"/></button>
     </form>
   );
 
-  let right;
-  if (reading) right = <Queue items={reading} />;
-  else if (done) {
+  if (reading) return <Queue items={reading} />;
+  if (done) {
+    const result = useHps ? done.adjusted : done.plain;
+    const flagged = (analysis: AnalysisResult) => analysis.pairs.filter(p => p.level !== 'rendah').length;
     const coll = new Set(done.tender.colluders);
-    const isTrue = (a: string, b: string) => coll.has(nameOf(done.result, a)) && coll.has(nameOf(done.result, b));
-    const truePairs = done.result.pairs.map((p, rank) => ({ p, rank })).filter(({ p }) => isTrue(p.a, p.b));
+    const isTrue = (a: string, b: string) => coll.has(nameOf(result, a)) && coll.has(nameOf(result, b));
+    const truePairs = result.pairs.map((p, rank) => ({ p, rank })).filter(({ p }) => isTrue(p.a, p.b));
     const caught = truePairs.filter(({ p }) => p.level !== 'rendah').length;
-    const falseAlarms = done.result.pairs.filter((p) => !isTrue(p.a, p.b) && p.level !== 'rendah');
+    const falseAlarms = result.pairs.filter((p) => !isTrue(p.a, p.b) && p.level !== 'rendah');
 
     const answer = (
       <section className="sheet answer no-print" aria-labelledby="kunci">
         <div className="panel-head" style={{ marginBottom: 0 }}>
-          <h2 id="kunci">Kunci jawaban</h2>
+          <h2 id="kunci">Uji pengaruh HPS <small>· Paket {done.tender.options.seed}</small></h2>
           <div className="actions">
             <button className="btn btn-sm" type="button" onClick={downloadZip}>
-              Unduh PDF paket ini
+              Unduh ZIP berisi PDF
             </button>
             <button className="btn btn-sm btn-primary" type="button" onClick={() => setReveal((r) => !r)} aria-expanded={reveal}>
               {reveal ? 'Sembunyikan kunci jawaban' : 'Tampilkan kunci jawaban'}
             </button>
           </div>
         </div>
-        {!reveal ? (
-          <p className="hint" style={{ marginTop: 8 }}>
-            Periksa dulu hasilnya di bawah. PDF paket ini juga bisa diunduh dan diunggah ulang di halaman Periksa.
-          </p>
-        ) : (
+        <div className="hps-compare">
+          <div role="group" aria-label="Hasil yang ditampilkan">
+            {([false, true] as const).map((on) => (
+              <button key={String(on)} type="button" aria-pressed={useHps === on} onClick={() => setUseHps(on)}>
+                {on ? 'Dengan HPS' : 'Tanpa HPS'}
+                <strong>{flagged(on ? done.adjusted : done.plain)} <small>dari {result.pairs.length} pasangan</small></strong>
+              </button>
+            ))}
+          </div>
+          <p>Jumlah pasangan dengan indikasi sedang atau tinggi pada PDF yang sama. Pilih salah satu kondisi untuk melihat hasilnya.</p>
+        </div>
+        {reveal && (
           <dl className="answer-grid">
             <div>
-              <dt>Yang bersekongkol</dt>
+              <dt>Penawar terkait dalam simulasi</dt>
               <dd>{done.tender.colluders.length ? done.tender.colluders.join(', ') : 'Tidak ada'}</dd>
             </div>
             <div>
@@ -206,19 +194,22 @@ export function ModeUji() {
               <dd>{done.tender.colluders.length ? DISGUISES.find((d) => d.id === done.tender.options.disguise)?.label : 'Tidak berlaku'}</dd>
             </div>
             <div>
-              <dt>Pasangan bersekongkol yang tertangkap</dt>
+              <dt>Pasangan terdeteksi dengan benar</dt>
               <dd>
                 {truePairs.length === 0
-                  ? 'Tidak ada yang perlu ditangkap'
+                  ? 'Tidak ada pasangan terkait'
                   : `${caught} dari ${truePairs.length} (${truePairs.map(({ p, rank }) => `urutan ${rank + 1}, ${LEVEL_LABEL[p.level].toLowerCase()}`).join('; ')})`}
               </dd>
             </div>
             <div>
               <dt>Alarm palsu</dt>
               <dd>
-                {falseAlarms.length === 0
-                  ? 'Tidak ada'
-                  : `${falseAlarms.length} pasangan jujur ditandai sedang atau tinggi: ${falseAlarms.map((p) => `${nameOf(done.result, p.a)} dan ${nameOf(done.result, p.b)}`).join('; ')}`}
+                {falseAlarms.length === 0 ? 'Tidak ada' : (
+                  <details>
+                    <summary>{falseAlarms.length} pasangan independen</summary>
+                    <ul>{falseAlarms.map(p => <li key={p.a + p.b}>{nameOf(result, p.a)} dan {nameOf(result, p.b)}</li>)}</ul>
+                  </details>
+                )}
               </dd>
             </div>
           </dl>
@@ -226,39 +217,45 @@ export function ModeUji() {
       </section>
     );
 
-    right = (
+    return (
       <Results
-        result={done.result}
-        packageName={done.tender.title}
+        condition={String(useHps)}
+        result={result}
+        packageName={done.tender.title + (useHps ? ' (uji dengan HPS)' : ' (uji tanpa HPS)')}
         onReset={() => {
-          setSeed(randomSeed());
+          window.scrollTo(0, 0);
           setDone(null);
         }}
         resetLabel="Buat paket baru"
         before={answer}
       />
     );
-  } else
-    right = (
-      <div className="sheet lab-empty">
-        <h2>Uji KEMBAR dengan kasus yang Anda tentukan</h2>
-        <details className="more"><summary>Apa isi paket ujinya?</summary>
-        <p>
-          Paket berisi surat penawaran, metode pelaksanaan, dan tabel harga untuk tiap penawar, lengkap dengan metadata PDF. Penawar yang
-          bersekongkol menyalin dari satu dokumen sumber, lalu menyamarkannya sesuai pilihan Anda.
-        </p>
-        <p>
-          PDF benar-benar dibuat di peramban, lalu dibaca ulang dengan cara yang sama seperti berkas unggahan. Tidak ada jalan pintas.
-        </p>
-        <p>Semua nama perusahaan, orang, dan desa dirangkai acak dan fiktif.</p>
-        </details>
-      </div>
-    );
+  }
+
+  const scenarios = [
+    { title: 'Dokumen yang disalin', detail: 'Cari jejak yang bertahan setelah sebagian kalimat ditulis ulang.', colluders: 3, disguise: 'paraphrase', seed: 818 },
+    { title: 'Diskon rata dari HPS', detail: 'Periksa mengapa penawar independen bisa terlihat saling terkait.', colluders: 0, disguise: 'none', seed: 38 },
+    { title: 'Batas deteksi', detail: 'Uji dokumen yang harga, teks, dan metadatanya sudah diubah.', colluders: 2, disguise: 'full', seed: 7 },
+  ] satisfies (Pick<SynthOptions, 'colluders' | 'disguise' | 'seed'> & { title: string; detail: string })[];
 
   return (
     <div className="lab">
+      <section className="scenario-list">
+        <h2>Pilih kasus uji</h2>
+        <p>Setiap kasus membuat enam PDF fiktif di peramban. Bandingkan hasilnya dengan kunci jawaban setelah pemeriksaan.</p>
+        {failure && <p className="error-box" role="alert">Paket gagal dibaca. Coba ulangi pemeriksaan.</p>}
+        {scenarios.map(({ title, detail, ...options }, i) => (
+          <button key={title} type="button" onClick={() => go({ ...options, bidders: 6 }, options.colluders > 0)}>
+            <span>0{i + 1}</span>
+            <span><strong>{title}</strong>{detail}</span>
+            <Icon name="arrow" size={22}/>
+          </button>
+        ))}
+        <details className="more"><summary>Bagaimana simulasi dibuat?</summary>
+          <p>Setiap PDF memuat surat penawaran, metode pelaksanaan, tabel harga, dan metadata. KEMBAR membaca kembali PDF menggunakan proses yang sama seperti pemeriksaan dokumen Anda. Kedua kondisi HPS memakai hasil pembacaan berkas yang identik.</p>
+        </details>
+      </section>
       {form}
-      <div>{right}</div>
     </div>
   );
 }

@@ -37,11 +37,10 @@ export function CaraKerja() {
       </nav>
 
       <article className="sheet prose">
-        <h1>Cara KEMBAR bekerja, dan seberapa jauh hasilnya bisa dipercaya</h1>
+        <h1>Cara kerja KEMBAR</h1>
         <p>
-          KEMBAR membaca dokumen penawaran dari satu paket tender, membandingkan setiap pasangan penawar, lalu memberi peluang bahwa dua
-          dokumen disusun dari berkas yang sama. Hasilnya adalah daftar pasangan yang perlu diklarifikasi, lengkap dengan bukti yang bisa
-          dilihat sendiri. KEMBAR tidak memutuskan ada atau tidaknya persekongkolan.
+          KEMBAR membandingkan setiap pasangan penawar dalam satu tender. Skor model membantu menentukan urutan pemeriksaan.
+          Untuk menilai sebuah indikasi, baca kutipan asli dan minta penjelasan dari penawar.
         </p>
 
         <details className="sec" id="masalah"><summary><h2>Masalahnya</h2></summary>
@@ -60,7 +59,7 @@ export function CaraKerja() {
         <details className="sec" id="jejak"><summary><h2>Empat jejak yang dicari</h2></summary>
         <h3>Kalimat sama</h3>
         <p>
-          Teks dipecah menjadi potongan lima kata berurutan. Potongan yang dipakai sebagian besar penawar (minimal 60%) atau ada di dokumen
+          Teks dipecah menjadi potongan lima kata berurutan. Potongan yang dipakai sebagian besar penawar (minimal 60% dan setidaknya tiga penawar) atau ada di dokumen
           pemilihan dianggap template pokja dan dibuang. Sisanya dibandingkan dengan koefisien overlap, sehingga dokumen yang ditambah bagian
           baru tetap terbaca mirip.
         </p>
@@ -115,7 +114,8 @@ export function CaraKerja() {
         </p>
 
         </details>
-        <h2 id="akurasi">Seberapa akurat</h2>
+        <h2 id="akurasi">Hasil uji pada data sintetis</h2>
+        <p>Pengujian mencakup {num(b.test.pairs)} pasangan simulasi. Hasil pada dokumen tender nyata dapat berbeda.</p>
         <details className="more"><summary>Cara pengujiannya</summary>
         <p>
           Bobot dilatih dengan {num(b.train.pairs)} pasangan dari paket sintetis, lalu diuji dengan {num(b.test.pairs)} pasangan dari paket
@@ -125,20 +125,27 @@ export function CaraKerja() {
           dimiliki pokja.
         </p>
         </details>
-        <div className="figure-row">
-          <div>
-            <strong>{pct(b.test.recall)}</strong>
-            <span>pasangan bersekongkol ditandai sedang atau tinggi</span>
-          </div>
-          <div>
-            <strong>{pct(b.test.falsePositiveRate, 1)}</strong>
-            <span>pasangan jujur ikut ditandai sedang atau tinggi</span>
-          </div>
-          <div>
-            <strong>{pct(b.testWithHps.falsePositiveRate ?? 0, 2)}</strong>
-            <span>alarm palsu kalau pokja menyertakan daftar HPS</span>
-          </div>
-        </div>
+        <table className="table benchmark">
+          <caption>Pasangan dengan indikasi sedang atau tinggi</caption>
+          <thead>
+            <tr><th scope="col">Ukuran</th><th scope="col" className="num">Tanpa HPS</th><th scope="col" className="num">Dengan HPS</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Terdeteksi benar <small>dari {num(b.test.collusionPairs)} pasangan terkait</small></th>
+              <td className="num">{pct(b.test.recall, 1)}</td>
+              <td className="num">{pct(b.testWithHps.recall, 1)}</td>
+            </tr>
+            <tr>
+              <th scope="row">Alarm palsu <small>dari {num(b.test.independentPairs)} pasangan independen</small></th>
+              <td className="num">{pct(b.test.falsePositiveRate, 1)}</td>
+              <td className="num"><mark>{pct(b.testWithHps.falsePositiveRate, 2)}</mark></td>
+            </tr>
+          </tbody>
+        </table>
+        <p>Dengan HPS, jumlah alarm palsu turun dari {Math.round(b.test.falsePositiveRate * b.test.independentPairs)} menjadi {Math.round(b.testWithHps.falsePositiveRate * b.test.independentPairs)} pasangan.
+          Jumlah pasangan terkait yang terdeteksi juga turun dari {Math.round(b.test.recall * b.test.collusionPairs)} menjadi {Math.round(b.testWithHps.recall * b.test.collusionPairs)}.</p>
+        <a className="btn btn-sm" href="#/uji">Coba perbandingan di Mode uji →</a>
         <details className="more"><summary>Lihat hasil uji lengkap</summary>
         <p>
           AUC tanpa HPS {num(b.test.auc, 3)} dan dengan HPS {num(b.testWithHps.auc, 3)}. Di tingkat tinggi saja, {pct(b.test.recallHigh, 0)} pasangan
@@ -201,12 +208,15 @@ export function CaraKerja() {
         </details>
         <details className="sec" id="privasi"><summary><h2>Privasi</h2></summary>
         <p>
-          Semua pembacaan dan perhitungan berjalan di peramban. Tidak ada berkas, teks, atau hasil yang dikirim ke server. Angka “unggahan” di
-          bagian atas halaman dibaca dari Resource Timing API milik peramban dan menghitung setiap permintaan fetch, XHR, atau beacon sejak
-          halaman dibuka. Anda bisa memeriksanya sendiri di tab Network pada alat pengembang peramban.
+          KEMBAR membaca dokumen dan menghitung hasil di tab ini. Hasil tetap tersedia saat Anda berpindah menu dan hilang saat halaman dimuat ulang.
+          Hanya pilihan tema yang disimpan di penyimpanan lokal.
         </p>
-        <p>Laporan yang diunduh berisi sidik SHA-256 setiap berkas, sehingga pemeriksa lain bisa memastikan laporan itu dibuat dari berkas yang sama.</p>
-</details>
+        <p>
+          Klik “Diproses lokal” untuk melihat jumlah permintaan fetch, XHR, atau beacon yang teramati oleh Resource Timing.
+          Penghitung ini tidak memeriksa isi permintaan. Anda bisa memeriksa lalu lintas melalui panel Network di alat pengembang.
+        </p>
+        <p>Laporan JSON memuat nama penawar, kutipan, metadata, catatan pemeriksa, serta sidik SHA-256 berkas. Simpan hanya di lokasi yang berwenang.</p>
+        </details>
               </article>
     </div>
   );

@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AnalysisResult, PairResult } from '@kembar/engine/core';
-import { LEVEL_LABEL, num, prob, SIGNAL_LABEL } from '../lib/format';
-import { buildReport, download, nameOf } from '../lib/report';
+import { LEVEL_LABEL, num, SIGNAL_LABEL } from '../lib/format';
+import { buildReport, download, nameOf, type ReviewNote } from '../lib/report';
 import type { QueueItem, Rejected } from '../lib/pipeline';
+import { Icon } from './Logo';
+import { Review } from './Review';
 import { PairGraph } from './PairGraph';
 import { PairDetail } from './PairDetail';
 
@@ -10,15 +12,7 @@ type MinLevel = 'rendah' | 'sedang' | 'tinggi';
 const RANK = { rendah: 0, sedang: 1, tinggi: 2 } as const;
 const pairKey = (p: PairResult) => `${p.a}-${p.b}`;
 
-export function Results({
-  result,
-  packageName,
-  onReset,
-  resetLabel = 'Periksa paket lain',
-  failed = [],
-  rejected = [],
-  before,
-}: {
+interface Props {
   result: AnalysisResult;
   packageName: string;
   onReset: () => void;
@@ -26,7 +20,24 @@ export function Results({
   failed?: QueueItem[];
   rejected?: Rejected[];
   before?: ReactNode;
-}) {
+  condition?: string;
+}
+
+export function Results(props: Props) {
+  const [notes, setNotes] = useState<Record<string, ReviewNote>>({});
+  return <Findings {...props} key={props.condition} notes={notes}
+    update={(key, note) => setNotes(prev => ({ ...prev, [key]: note }))} />;
+}
+
+function Findings({
+  result, packageName, onReset, resetLabel = 'Periksa paket lain',
+  failed = [], rejected = [], before, notes, update,
+}: Props & { notes: Record<string, ReviewNote>; update: (key: string, note: ReviewNote) => void }) {
+  const uid = useId();
+  const overview = useRef<HTMLDivElement>(null);
+  const reviewed = Object.values(notes).filter(n => n.checked).length;
+  const [confirmReset, setConfirmReset] = useState(false);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
   const hasFlag = result.pairs.some((p) => p.level !== 'rendah');
   const [minLevel, setMinLevel] = useState<MinLevel>(hasFlag ? 'sedang' : 'rendah');
   const [selected, setSelected] = useState<string>(result.pairs[0] ? pairKey(result.pairs[0]) : '');
@@ -34,8 +45,10 @@ export function Results({
   const detailRef = useRef<HTMLElement>(null);
 
   const visible = useMemo(() => result.pairs.filter((p) => RANK[p.level] >= RANK[minLevel]), [result, minLevel]);
+  const current = visible.find(p => pairKey(p) === selected) ?? visible[0];
+  const index = visible.indexOf(current);
   const listed = showAll ? visible : visible.slice(0, 8);
-  const current = result.pairs.find((p) => pairKey(p) === selected) ?? result.pairs[0];
+  const currentKey = current ? pairKey(current) : '';
   const fileCount = result.bidders.reduce((s, b) => s + b.files.length, 0);
   const counts = {
     tinggi: result.pairs.filter((p) => p.level === 'tinggi').length,
@@ -44,7 +57,11 @@ export function Results({
 
   const select = (k: string, scroll: boolean) => {
     setSelected(k);
-    if (scroll) requestAnimationFrame(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    if (visible.findIndex(p => pairKey(p) === k) >= 8) setShowAll(true);
+    if (scroll) requestAnimationFrame(() => {
+      detailRef.current?.focus({ preventScroll: true });
+      detailRef.current?.scrollIntoView({ behavior: motion, block: 'start' });
+    });
   };
 
   const flatNames = result.flatToHps.map((id) => nameOf(result, id));
@@ -58,7 +75,7 @@ export function Results({
   ];
 
   return (
-    <div>
+    <div className="results">
       {before}
       <header className="results-head">
         <div>
@@ -85,28 +102,36 @@ export function Results({
               <dd>{counts.sedang}</dd>
             </div>
             <div>
-              <dt>Waktu analisis</dt>
+              <dt>Waktu hitung</dt>
               <dd>{num(result.durationMs < 1000 ? result.durationMs : result.durationMs / 1000, result.durationMs < 1000 ? 0 : 1)} {result.durationMs < 1000 ? 'ms' : 'detik'}</dd>
             </div>
+            <div><dt>Ditinjau</dt><dd>{reviewed} / {result.pairs.length}</dd></div>
           </dl>
         </div>
         <div className="actions">
           <button
             className="btn btn-sm"
             type="button"
-            onClick={async () => download(`laporan-kembar-${Date.now()}.json`, await buildReport(result, packageName), 'application/json')}
+            onClick={async () => download(`laporan-kembar-${Date.now()}.json`, await buildReport(result, packageName, notes), 'application/json')}
           >
-            Unduh laporan
+            Unduh JSON
           </button>
           <button className="btn btn-sm" type="button" onClick={() => window.print()}>
             Cetak
           </button>
-          <button className="btn btn-sm btn-primary" type="button" onClick={onReset}>
+          <button className="btn btn-sm btn-primary" type="button" onClick={() => Object.values(notes).some(n => n.text || n.checked) ? setConfirmReset(true) : onReset()}>
             {resetLabel}
           </button>
         </div>
       </header>
 
+      {confirmReset && <div className="notice no-print" role="alert">
+        <p>Ganti paket dan hapus semua catatan sesi ini? Unduh JSON dahulu jika ingin menyimpannya.</p>
+        <div className="actions">
+          <button className="btn btn-sm" type="button" onClick={() => setConfirmReset(false)}>Batal</button>
+          <button className="btn btn-sm" type="button" onClick={onReset}>Hapus dan lanjutkan</button>
+        </div>
+      </div>}
       {warnings.length > 0 && (
         <div className="notice" role="status">
           <strong>Perlu diperhatikan</strong>
@@ -118,10 +143,10 @@ export function Results({
         </div>
       )}
 
-      <div className="overview">
-        <section className="sheet panel graph" aria-labelledby="peta">
+      <div className="overview" ref={overview} tabIndex={-1}>
+        <section className="sheet panel graph" aria-labelledby={uid + "-peta"}>
           <div className="panel-head">
-            <h2 id="peta">Peta hubungan penawar</h2>
+            <h2 id={uid + "-peta"}>Peta hubungan penawar</h2>
             <span className="hint">Klik garis untuk melihat buktinya</span>
           </div>
           <PairGraph result={result} minLevel={minLevel} selected={current ? pairKey(current) : ''} onSelect={(k) => select(k, true)} />
@@ -147,9 +172,9 @@ export function Results({
           </div>
         </section>
 
-        <section className="sheet panel" aria-labelledby="daftar">
+        <section className="sheet panel" aria-labelledby={uid + "-daftar"}>
           <div className="panel-head">
-            <h2 id="daftar">Pasangan yang perlu diperiksa</h2>
+            <h2 id={uid + "-daftar"}>Daftar pasangan</h2>
             <fieldset>
               <legend className="sr-only">Tampilkan indikasi</legend>
               <div className="segmented" role="radiogroup">
@@ -161,7 +186,7 @@ export function Results({
                   ] as const
                 ).map(([v, l]) => (
                   <label key={v}>
-                    <input type="radio" name="minlevel" checked={minLevel === v} onChange={() => setMinLevel(v)} />
+                    <input type="radio" name={uid + "-minlevel"} checked={minLevel === v} onChange={() => { setMinLevel(v); setShowAll(false); setSelected(''); }} />
                     <span>{l}</span>
                   </label>
                 ))}
@@ -182,28 +207,19 @@ export function Results({
                   <button
                     type="button"
                     className="pair-row"
-                    aria-pressed={pairKey(p) === selected}
+                    aria-pressed={pairKey(p) === currentKey}
                     onClick={() => select(pairKey(p), true)}
                   >
                     <span className="pair-names">
                       {nameOf(result, p.a)} <span style={{ fontWeight: 400, color: 'var(--graphite)' }}>dan</span> {nameOf(result, p.b)}
                     </span>
                     <span className="pair-signals">
-                      {(Object.keys(SIGNAL_LABEL) as (keyof typeof SIGNAL_LABEL)[]).map((s) => (
-                        <span key={s} className="chip" data-on={p.features[s] >= 0.3}>
-                          {SIGNAL_LABEL[s]}
-                          <span className="sr-only">{p.features[s] >= 0.3 ? ': ditemukan' : ': tidak ditemukan'}</span>
-                        </span>
-                      ))}
+                      {(Object.keys(SIGNAL_LABEL) as (keyof typeof SIGNAL_LABEL)[])
+                        .filter(key => p.features[key] >= .3).map(key => SIGNAL_LABEL[key]).join(' · ') || 'Tidak ada jejak kuat'}
                     </span>
                     <span className="meter">
-                      <span className="level" data-level={p.level}>
-                        {LEVEL_LABEL[p.level]}
-                      </span>
-                      <span className="meter-bar" data-level={p.level} aria-hidden="true">
-                        <div style={{ width: `${Math.max(3, p.probability * 100)}%` }} />
-                      </span>
-                      <span className="hint">peluang {prob(p.probability)}</span>
+                      <span className="level" data-level={p.level}>{LEVEL_LABEL[p.level]}</span>
+                      {notes[pairKey(p)]?.checked ? '✓ Ditinjau' : notes[pairKey(p)]?.text ? 'Ada catatan' : 'Lihat bukti →'}
                     </span>
                   </button>
                 </li>
@@ -211,7 +227,7 @@ export function Results({
             </ul>
           )}
           {visible.length > 8 && (
-            <button className="btn btn-sm btn-quiet more-pairs" type="button" onClick={() => setShowAll((s) => !s)}>
+            <button className="btn btn-sm btn-quiet more-pairs" type="button" onClick={() => { if (showAll && index >= 8) setSelected(''); setShowAll(!showAll); }}>
               {showAll ? 'Ringkas daftar' : `Tampilkan ${visible.length - 8} pasangan lain`}
             </button>
           )}
@@ -219,8 +235,21 @@ export function Results({
       </div>
 
       {current && (
-        <section ref={detailRef} className="sheet detail" aria-labelledby="detail-judul">
-          <PairDetail key={pairKey(current)} result={result} pair={current} />
+        <section ref={detailRef} tabIndex={-1} className="sheet detail" aria-labelledby={uid + "-detail-judul"}>
+          <div className="pair-nav no-print">
+            <button type="button" className="help" onClick={() => {
+              overview.current?.focus({ preventScroll: true });
+              overview.current?.scrollIntoView({ behavior: motion });
+            }}><Icon name="back"/> Kembali ke peta</button>
+            <div className="actions">
+              <span aria-live="polite">Pasangan {index + 1} dari {visible.length}</span>
+              <button type="button" className="theme-toggle" disabled={index === 0} aria-label="Pasangan sebelumnya" onClick={() => select(pairKey(visible[index - 1]), true)}><Icon name="back"/></button>
+              <button type="button" className="theme-toggle" disabled={index === visible.length - 1} aria-label="Pasangan berikutnya" onClick={() => select(pairKey(visible[index + 1]), true)}><Icon name="arrow"/></button>
+            </div>
+          </div>
+          <PairDetail key={currentKey} result={result} pair={current} uid={uid}/>
+          <Review key={'review-' + currentKey} pair={current} value={notes[currentKey]} onChange={note => update(currentKey, note)}/>
+          {(notes[currentKey]?.text || notes[currentKey]?.checked) && <p className="print-note">Catatan pemeriksa · {notes[currentKey].checked ? 'Sudah ditinjau' : 'Dalam tinjauan'}<br/>{notes[currentKey].text}</p>}
         </section>
       )}
     </div>

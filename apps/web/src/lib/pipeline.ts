@@ -107,3 +107,8 @@ export async function readTemplate(file: File): Promise<string> {
 
 /** PDF paket uji dibuat di sini agar pdf-lib hanya dimuat saat dibutuhkan. */
 export const makeFiles = (t: SynthTender) => tenderToFiles(t);
+
+/** Bandingkan dua kondisi dari berkas yang sudah diekstrak, tanpa membuat PDF kedua. */
+export function compareHps(result: AnalysisResult, hpsText: string) {
+  return analyze(result.bidders, { hpsText });
+}

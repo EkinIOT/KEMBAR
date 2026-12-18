@@ -4,6 +4,7 @@ import type { QueueItem, Rejected } from '../lib/pipeline';
 
 // pdf.js dan pdf-lib cukup besar, jadi baru dimuat saat ada berkas yang dibaca.
 const pipeline = () => import('../lib/pipeline');
+import { FolderArt, Icon } from '../components/Logo';
 import { Queue } from '../components/Queue';
 import { Results } from '../components/Results';
 import { Specimen } from '../components/Specimen';
@@ -21,43 +22,55 @@ export function Periksa() {
   const [template, setTemplate] = useState<{ name: string; text: string } | null>(null);
   const [hps, setHps] = useState<{ name: string; text: string } | null>(null);
   const [pkgName, setPkgName] = useState('Paket tender');
+  const guide = useRef<HTMLDialogElement>(null);
+  const [readingExtra, setReadingExtra] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const templateInput = useRef<HTMLInputElement>(null);
   const hpsInput = useRef<HTMLInputElement>(null);
 
-  async function start(inputs: InputFile[], name: string, extra: { hpsText?: string } = {}) {
+  async function start(inputs: InputFile[], name: string, options: { hpsText?: string; templateText?: string }) {
     setFatal(null);
     setPkgName(name);
     if (inputs.length === 0) {
+      setStage({ kind: 'intake' });
       setFatal('Tidak ada berkas PDF atau DOCX yang bisa diperiksa.');
       return;
     }
     setStage({ kind: 'reading', items: [] });
     const { run } = await pipeline();
-    const { result, items } = await run(inputs, (items) => setStage({ kind: 'reading', items }), {
-      templateText: template?.text,
-      hpsText: extra.hpsText ?? hps?.text,
-    });
+    const { result, items } = await run(inputs, (items) => setStage({ kind: 'reading', items }), options);
     if (!result) {
+      setRejected(prev => [...prev, ...items.filter(i => i.status === 'gagal').map(i => ({
+        name: i.path, reason: i.error ?? 'Berkas tidak bisa dibaca.',
+      }))]);
       setStage({ kind: 'intake' });
       setFatal(
-        'Butuh dokumen dari minimal dua penawar. Taruh berkas tiap penawar di folder berbeda, atau unggah satu berkas per penawar.',
+        'Butuh dokumen dari minimal dua penawar. Taruh berkas tiap penawar di folder berbeda, atau pilih satu berkas per penawar.',
       );
       return;
     }
     setStage({ kind: 'done', result, items });
   }
 
-  async function onFiles(list: FileList | File[] | null) {
-    if (!list || list.length === 0) return;
-    const files = [...list];
+  async function prepare(task: () => Promise<void>) {
+    setStage({ kind: 'reading', items: [] });
+    window.scrollTo(0, 0);
+    try {
+      await task();
+    } catch {
+      setStage({ kind: 'intake' });
+      setFatal('Paket gagal diproses. Periksa berkas dan coba lagi setelah halaman selesai dimuat.');
+    }
+  }
+
+  async function onFiles(files: File[]) {
     const { collect } = await pipeline();
     const { inputs, rejected } = await collect(files);
     setRejected(rejected);
-    const first = files[0] as File & { webkitRelativePath?: string };
+    const first = files[0];
     const name = first.webkitRelativePath?.split('/')[0] || (files.length === 1 ? first.name.replace(/\.zip$/i, '') : 'Paket tender');
-    await start(inputs, name);
+    await start(inputs, name, { templateText: template?.text, hpsText: hps?.text });
   }
 
   async function onSample() {
@@ -69,11 +82,17 @@ export function Periksa() {
 
   async function readInto(f: File | undefined, set: (v: { name: string; text: string }) => void, what: string) {
     if (!f) return;
+    setReadingExtra(true);
+    setFatal(null);
     try {
       const { readTemplate } = await pipeline();
-      set({ name: f.name, text: await readTemplate(f) });
+      const text = await readTemplate(f);
+      if (!text.trim()) throw new Error();
+      set({ name: f.name, text });
     } catch {
       setFatal(`${what} tidak bisa dibaca. Gunakan PDF atau DOCX yang berisi teks.`);
+    } finally {
+      setReadingExtra(false);
     }
   }
 
@@ -87,6 +106,9 @@ export function Periksa() {
         onReset={() => {
           setStage({ kind: 'intake' });
           setRejected([]);
+          setTemplate(null);
+          setHps(null);
+          window.scrollTo(0, 0);
         }}
         failed={stage.items.filter((i) => i.status === 'gagal')}
         rejected={rejected}
@@ -95,33 +117,30 @@ export function Periksa() {
 
   return (
     <div className="intake">
-      <section aria-labelledby="judul">
-        <h1 id="judul">Cek apakah penawaran dibuat dari berkas yang sama</h1>
-        <p className="lead">
-          Unggah dokumen penawaran, KEMBAR menandai pasangan yang mencurigakan beserta buktinya.
-        </p>
-        <Specimen />
-        <div className="signals">
-          <details>
-            <summary>Kalimat sama</summary>
-            <p>Paragraf identik di luar teks template pokja, ditandai berdampingan.</p>
-          </details>
-          <details>
-            <summary>Salah ketik sama</summary>
-            <p>Typo yang sama persis di dua dokumen dan tidak ada di dokumen penawar lain.</p>
-          </details>
-          <details>
-            <summary>Pola harga</summary>
-            <p>Harga satu penawar selalu sekian kali harga penawar lain di hampir semua item.</p>
-          </details>
-          <details>
-            <summary>Metadata</summary>
-            <p>Nama pembuat, aplikasi, waktu dibuat, dan riwayat penyimpanan Word yang sama.</p>
-          </details>
-        </div>
+      <section className="intro" aria-labelledby="judul">
+        <h1 id="judul">Temukan <span>jejak kembar<svg viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 5Q108 -1 299 3L296 10Q165 7 0 14Z" fill="currentColor"/>
+        </svg></span><br/>dalam satu tender.</h1>
+        <p className="lead">Bandingkan dokumen penawaran untuk menemukan kesamaan teks, salah ketik, pola harga, dan metadata.</p>
       </section>
-
+      <Specimen />
       <section className="sheet drop" aria-labelledby="unggah">
+        <div className="intake-head">
+          <h2 id="unggah">Periksa paket tender</h2>
+          <button type="button" className="help" onClick={() => guide.current?.showModal()}><Icon name="help" size={16}/> Panduan</button>
+        </div>
+        <dialog ref={guide} aria-labelledby="panduan">
+          <div className="intake-head">
+            <h2 id="panduan">Menyiapkan berkas</h2>
+            <button type="button" className="theme-toggle" aria-label="Tutup panduan" onClick={() => guide.current?.close()}><Icon name="close"/></button>
+          </div>
+          <ol>
+            <li>Pilih dokumen dari minimal dua penawar dalam satu tender. Gunakan PDF atau DOCX berisi teks. Untuk PDF pindai tanpa teks, hanya metadata yang terbaca.</li>
+            <li>Untuk satu berkas per penawar, beri nama berkas sesuai nama penawar dan pilih semuanya sekaligus.</li>
+            <li>Untuk banyak berkas, buat satu subfolder per penawar. Pilih folder induk atau ZIP berisi subfolder tersebut. Nama folder terdekat dengan berkas menjadi nama penawar.</li>
+            <li>Jika ada, masukkan dokumen pemilihan dan daftar Harga Perkiraan Sendiri (HPS) sebelum memilih penawaran.</li>
+          </ol>
+        </dialog>
         <div
           className="dropzone"
           data-over={over}
@@ -133,23 +152,19 @@ export function Periksa() {
           onDrop={(e) => {
             e.preventDefault();
             setOver(false);
-            onFiles(e.dataTransfer.files);
+            const files = Array.from(e.dataTransfer.files);
+            if (!readingExtra && files.length) prepare(() => onFiles(files));
           }}
         >
-          <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
-            <rect x="9" y="6" width="26" height="34" rx="2" style={{ fill: 'var(--sheet)', stroke: 'var(--ink)' }} strokeWidth="2" />
-            <rect x="21" y="16" width="26" height="34" rx="2" style={{ fill: 'var(--sheet)', stroke: 'var(--ink)' }} strokeWidth="2" />
-            <rect x="22" y="17" width="12" height="22" fill="#FFE24A" />
-            <path d="M26 25h16M26 31h16M26 37h11" style={{ stroke: 'var(--ink)' }} strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          <h2 id="unggah">Seret dokumen penawaran ke sini</h2>
-          <p className="hint">PDF, DOCX, atau ZIP unduhan SPSE. Bisa satu folder berisi folder per penawar.</p>
+          <FolderArt />
+          <h3>{over ? 'Lepaskan untuk memeriksa' : 'Seret dokumen ke sini'}</h3>
+          <p className="hint">PDF, DOCX, atau ZIP · Maks. 80 MB per berkas</p>
           <div className="dropzone-actions">
-            <button className="btn btn-primary" type="button" onClick={() => fileInput.current?.click()}>
-              Pilih berkas
+            <button className="btn btn-primary" type="button" disabled={readingExtra} onClick={() => fileInput.current?.click()}>
+              <Icon name="file"/> Pilih berkas
             </button>
-            <button className="btn" type="button" onClick={() => folderInput.current?.click()}>
-              Pilih folder
+            <button className="btn" type="button" disabled={readingExtra} onClick={() => folderInput.current?.click()}>
+              <Icon name="folder"/> Pilih folder
             </button>
           </div>
           <input
@@ -158,14 +173,20 @@ export function Periksa() {
             multiple
             accept=".pdf,.docx,.zip"
             hidden
-            onChange={(e) => onFiles(e.target.files)}
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              if (files.length) prepare(() => onFiles(files));
+            }}
           />
           <input
             ref={folderInput}
             type="file"
             hidden
             {...({ webkitdirectory: '', directory: '' } as Record<string, string>)}
-            onChange={(e) => onFiles(e.target.files)}
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? []);
+              if (files.length) prepare(() => onFiles(files));
+            }}
           />
         </div>
 
@@ -187,17 +208,10 @@ export function Periksa() {
           </div>
         )}
 
-        <details className="more"><summary>Aturan berkas</summary><ul className="drop-rules">
-          <li>Berkas dalam satu folder dihitung sebagai satu penawar. Berkas lepas dihitung satu penawar per berkas.</li>
-          <li>Berkas tidak dikirim ke server mana pun. Menutup tab akan menghapus semuanya.</li>
-          <li>PDF hasil pindai tanpa teks hanya bisa diperiksa metadatanya.</li>
-        </ul></details>
-
         <details className="template-row">
-          <summary>Data pembanding dari pokja (opsional)</summary>
+          <summary><Icon name="settings"/> Data pembanding <span>{readingExtra ? 'Membaca…' : hps || template ? [hps, template].filter(Boolean).length + ' berkas' : '(opsional)'}</span><Icon name="down"/></summary>
           <span className="hint">
-            Dokumen pemilihan: kalimatnya tidak dihitung sebagai kemiripan. Daftar HPS per item: penawar yang hanya memberi diskon rata
-            dari HPS tidak dianggap berbagi pola harga, sehingga alarm palsu berkurang.
+            Tambahkan format baku dan daftar Harga Perkiraan Sendiri (HPS) sebelum memilih penawaran. KEMBAR akan mengabaikan teks baku dan pola diskon rata dari HPS.
           </span>
           {(
             [
@@ -206,7 +220,7 @@ export function Periksa() {
             ] as const
           ).map(([label, val, set, ref]) => (
             <div className="chosen" key={label}>
-              <button className="btn btn-sm" type="button" onClick={() => ref.current?.click()}>
+              <button className="btn btn-sm" type="button" disabled={readingExtra} onClick={() => { if (ref.current) { ref.current.value = ''; ref.current.click(); } }}>
                 {val ? `Ganti ${label}` : `Tambah ${label}`}
               </button>
               {val && (
@@ -224,10 +238,11 @@ export function Periksa() {
         </details>
 
         <div className="or-sample">
-          <span>Belum punya berkas?</span>
-          <button className="btn" type="button" onClick={onSample}>
-            Periksa paket contoh
+          <span>atau coba tanpa berkas</span>
+          <button className="btn sample-action" type="button" disabled={readingExtra} onClick={() => prepare(onSample)}>
+            <Icon name="play"/> Periksa paket contoh <Icon name="arrow"/>
           </button>
+          <p className="hint">6 penawar fiktif · 15 pasangan · HPS disertakan</p>
         </div>
       </section>
     </div>

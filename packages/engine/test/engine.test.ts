@@ -74,6 +74,21 @@ describe('analisis paket sintetis', () => {
     expect(withHps.pairs.every((p) => p.level !== 'tinggi')).toBe(true);
   });
 
+  it('paket demo 38 membandingkan PDF yang sama dengan dan tanpa HPS', async () => {
+    const tender = generateTender({ bidders: 6, colluders: 0, disguise: 'none', seed: 38 });
+    const entries = [];
+    for (const f of await tenderToFiles(tender)) {
+      entries.push({ path: f.path, file: await extractFile(f, pdfjs as unknown as PdfJsLike) });
+    }
+    const plain = analyze(groupBidders(entries));
+    const adjusted = analyze(plain.bidders, { hpsText: tender.hpsLines.join('\n') });
+    expect(plain.pairs).toHaveLength(15);
+    expect(plain.pairs.filter(p => p.level !== 'rendah')).toHaveLength(3);
+    expect(adjusted.pairs.every(p => p.level === 'rendah')).toBe(true);
+    expect(adjusted.pairs.filter(p => p.price.bothFlatToHps)).toHaveLength(3);
+    expect(plain.pairs.some(p => p.price.bothFlatToHps)).toBe(false);
+  }, 30000);
+
   it('jalur PDF asli menghasilkan kesimpulan yang sama', async () => {
     const t = generateTender({ bidders: 4, colluders: 2, disguise: 'meta', seed: 3 });
     const files = await tenderToFiles(t);

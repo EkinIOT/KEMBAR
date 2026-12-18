@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Logo } from './components/Logo';
+import { Activity, useEffect, useState } from 'react';
+import { Icon, Logo } from './components/Logo';
 import { useOutboundRequests } from './lib/network';
 import { useTheme } from './lib/theme';
 import { Periksa } from './views/Periksa';
@@ -28,7 +28,7 @@ export function App() {
   useEffect(() => {
     const on = () => {
       setRoute(routeFromHash());
-      if (!location.hash.includes('#cara-kerja/')) window.scrollTo(0, 0);
+      window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -46,7 +46,7 @@ export function App() {
 
   return (
     <>
-      <a className="skip" href="#main">
+      <a className="skip" href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }}>
         Lewati ke konten utama
       </a>
       <header className="topbar">
@@ -60,12 +60,14 @@ export function App() {
             {link('uji', 'Mode uji')}
             {link('cara-kerja', 'Cara kerja')}
           </nav>
-          <p className="privacy" title="Dihitung dari Resource Timing API peramban: permintaan fetch, XHR, atau beacon sejak halaman dibuka.">
-            <span className="privacy-count" data-warn={outbound > 0} aria-live="polite">
-              {outbound} unggahan
-            </span>
-            <span>Berkas hanya dibaca di peramban ini.</span>
-          </p>
+          <button type="button" className="privacy" popoverTarget="privacy-info">
+            <Icon name="lock" size={16}/> Diproses lokal
+          </button>
+          <div className="privacy-info sheet" id="privacy-info" popover="auto">
+            <strong>Dokumen tetap di perangkat ini</strong>
+            <p>KEMBAR membaca berkas di tab ini. Muat ulang halaman untuk menghapus sesi.</p>
+            <p>{outbound === null ? 'Penghitung jaringan tidak tersedia.' : <><b>{outbound} permintaan</b> fetch, XHR, atau beacon teramati sejak halaman dibuka. Ini bukan penghitung unggahan.</>}</p>
+          </div>
           <button
             type="button"
             className="theme-toggle"
@@ -86,14 +88,14 @@ export function App() {
           </button>
         </div>
       </header>
-      <main id="main" tabIndex={-1}>
-        {route === 'periksa' && <Periksa />}
-        {route === 'uji' && <ModeUji />}
+      <main data-route={route} id="main" tabIndex={-1}>
+        <Activity mode={route === 'periksa' ? 'visible' : 'hidden'}><Periksa /></Activity>
+        <Activity mode={route === 'uji' ? 'visible' : 'hidden'}><ModeUji /></Activity>
         {route === 'cara-kerja' && <CaraKerja />}
       </main>
       <footer className="footer">
-        <span>KEMBAR 1.0, TECHCOMFEST 2027, Sub-tema Smart Governance &amp; Public Service (SDG 16).</span>
-        <span>Hasil pemeriksaan adalah indikasi untuk diklarifikasi, bukan bukti persekongkolan.</span>
+        <span><b>KEMBAR</b> &nbsp; / &nbsp; TECHCOMFEST 2027</span>
+        <span>Setiap indikasi perlu diklarifikasi kepada penawar.</span>
       </footer>
     </>
   );
